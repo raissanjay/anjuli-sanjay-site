@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Save the Date · Anjuli &amp; Sanjay</title>
+<meta name="description" content="Tap to see our date and share your details.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://anjuliandsanjay.com/save-the-date/">
+<meta property="og:title" content="Save the Date · Anjuli &amp; Sanjay">
+<meta property="og:description" content="Tap to see our date and share your details.">
+<meta property="og:image" content="https://anjuliandsanjay.com/img/og-save-the-date.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Save the Date, Anjuli and Sanjay">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +85,9 @@ label.invalid{color:#b3261e}
 label.invalid input{border-color:#d93025;box-shadow:0 0 0 1px #d93025;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d93025'/%3E%3Cpath d='M12 7v6' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='16.6' r='1.3' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 14px center/20px;padding-right:44px}
 label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%232e7d32' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/18px;padding-right:44px}
 .hint.err{color:#b3261e;font-weight:500;font-size:14px}
+.guests{display:flex;flex-direction:column;gap:14px;text-align:left}
+.gh{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--blue-ink)}
+.gfields{display:flex;flex-direction:column;gap:16px}
 [hidden]{display:none!important}
 @media (max-width:640px){
   body{padding:24px 12px}
@@ -112,7 +127,12 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
           <button type="button" id="plus" class="plus" aria-label="One more person">+</button>
         </div>
       </div>
+      <div class="full guests" id="guestBox" hidden>
+        <div class="gh">Who’s coming with you?</div>
+        <div id="guestFields" class="gfields"></div>
+      </div>
       <input type="hidden" name="party_size" id="partySize" value="1">
+      <input type="hidden" name="guests" id="guestsField" value="">
       <label>Mobile number
         <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555" required>
         <span class="note">Outside the US? Include your country code.</span>
@@ -176,7 +196,23 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
   var upd = document.getElementById('updateField');
   document.getElementById('pageField').value = location.href.slice(0, 200);
 
-  function setCount(n){ count = Math.max(1, Math.min(MAX, n)); out.textContent = count; party.value = count; minus.disabled = count <= 1; plus.disabled = count >= MAX; }
+  var ready = false;
+  var guestBox = document.getElementById('guestBox'), guestFields = document.getElementById('guestFields');
+  function setCount(n){
+    count = Math.max(1, Math.min(MAX, n)); out.textContent = count; party.value = count; minus.disabled = count <= 1; plus.disabled = count >= MAX;
+    for (var i = 2; i <= MAX; i++) {
+      var ex = form.elements['guest_' + i];
+      if (i <= count && !ex) {
+        var lab = document.createElement('label'); lab.className = 'full';
+        lab.appendChild(document.createTextNode('Guest ' + i + ' full name'));
+        var inp = document.createElement('input'); inp.type = 'text'; inp.name = 'guest_' + i; inp.autocomplete = 'off'; inp.placeholder = 'First and last name';
+        lab.appendChild(inp); guestFields.appendChild(lab);
+        if (ready) ensureErr('guest_' + i);
+      } else if (i > count && ex) { ex.closest('label').remove(); }
+    }
+    guestBox.hidden = count <= 1;
+    if (ready) render();
+  }
   minus.onclick = function(){ setCount(count - 1); };
   plus.onclick = function(){ setCount(count + 1); };
   setCount(1);
@@ -209,7 +245,11 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
   }
 
   var ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d93025"/><path d="M12 7v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.3" fill="#fff"/></svg>';
-  var ORDER = ['name','phone','email','street','city','region','postal','country'];
+  var BASE = ['name','phone','email','street','city','region','postal','country'];
+  function guestKeys(){ var k = []; for (var i = 2; i <= count; i++) k.push('guest_' + i); return k; }
+  function getOrder(){ return ['name'].concat(guestKeys(), BASE.slice(1)); }
+  function rule(f){ if (/^guest_/.test(f)) return letters(v(f)) < 2 ? 'Please enter this guest’s name.' : ''; return RULES[f](); }
+  function short(f){ return /^guest_/.test(f) ? 'Guest ' + f.split('_')[1] + ' name' : SHORT[f]; }
   var SHORT = {name:'Full name', phone:'Mobile number', email:'Email', street:'Street address', city:'City', region:'State', postal:'ZIP code', country:'Country'};
   var RULES = {
     name: function(){ return letters(v('name')) < 2 ? 'Please enter your full name.' : ''; },
@@ -222,19 +262,22 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
     country: function(){ return letters(v('country')) < 2 ? 'Please enter your country.' : ''; }
   };
   // Add an error line under each field.
-  ORDER.forEach(function(f){
+  function ensureErr(f){
+    if (document.getElementById('err-' + f)) return;
     var input = form.elements[f], lab = input.closest('label');
     var e = document.createElement('span'); e.className = 'field-err'; e.id = 'err-' + f;
     lab.appendChild(e); input.setAttribute('aria-describedby', e.id);
-  });
+  }
+  BASE.forEach(ensureErr);
   var errBox = document.getElementById('errBox');
   var touched = {}, showAll = false, serverMsg = {}, generalMsg = '', editing = false;
 
-  function errors(){ var out = {}; ORDER.forEach(function(f){ var m = RULES[f]() || serverMsg[f] || ''; if (m) out[f] = m; }); return out; }
+  function errors(){ var out = {}; getOrder().forEach(function(f){ var m = rule(f) || serverMsg[f] || ''; if (m) out[f] = m; }); return out; }
   function render(){
     syncCountry();
     var errs = errors(), shown = [];
-    ORDER.forEach(function(f){
+    getOrder().forEach(function(f){
+      ensureErr(f);
       var input = form.elements[f], lab = input.closest('label'), e = document.getElementById('err-' + f);
       var show = !!errs[f] && (touched[f] || showAll);
       lab.classList.toggle('invalid', show);
@@ -252,7 +295,7 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
       var ul = errBox.querySelector('ul');
       shown.forEach(function(f){
         var li = document.createElement('li'), a = document.createElement('a');
-        a.href = '#'; a.textContent = SHORT[f] + (serverMsg[f] ? ' needs checking' : v(f) ? ' doesn’t look right' : ' is missing');
+        a.href = '#'; a.textContent = short(f) + (serverMsg[f] ? ' needs checking' : v(f) ? ' doesn’t look right' : ' is missing');
         a.onclick = function(ev){ ev.preventDefault(); var el = form.elements[f]; el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus({preventScroll:true}); };
         li.appendChild(a); ul.appendChild(li);
       });
@@ -266,8 +309,8 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
   }
   function refresh(){ return render(); }
   form.addEventListener('input', function(ev){ var f = ev.target.name; if (serverMsg[f]) delete serverMsg[f]; generalMsg = ''; render(); });
-  form.addEventListener('focusout', function(ev){ var f = ev.target.name; if (RULES[f] && ev.target.value.trim()) { touched[f] = true; render(); } });
-  render();
+  form.addEventListener('focusout', function(ev){ var f = ev.target.name; if ((RULES[f] || /^guest_/.test(f)) && ev.target.value.trim()) { touched[f] = true; render(); } });
+  ready = true; render();
   function showErrors(){
     showAll = true; render();
     errBox.scrollIntoView({behavior:'smooth', block:'center'}); errBox.focus({preventScroll:true});
@@ -295,12 +338,13 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
     var p = saved() || {}; var d = p.d || {};
     FIELDS.forEach(function(k){ if (d[k] != null) form.elements[k].value = d[k]; });
     setCount(p.n || 1);
+    (d.guests || []).forEach(function(g, i){ var el = form.elements['guest_' + (i + 2)]; if (el) el.value = g; });
     editing = true; upd.value = '1';
     document.getElementById('pill1').textContent = 'Update your details';
     document.getElementById('h2a').textContent = 'Need to change something?';
     document.getElementById('lead1').textContent = 'Update anything below and tap Save changes. We’ll use your latest details.';
     touched = {}; serverMsg = {}; generalMsg = ''; showAll = false;
-    s2.hidden = true; s1.hidden = false; ORDER.forEach(function(f){ if (v(f)) touched[f] = true; }); render();
+    s2.hidden = true; s1.hidden = false; getOrder().forEach(function(f){ if (v(f)) touched[f] = true; }); render();
     s1.scrollIntoView({behavior:'smooth', block:'start'});
   };
 
@@ -313,10 +357,12 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
     sending = true; btn.disabled = true; btn.textContent = 'Sending…';
     var first = v('name').split(/\s+/)[0];
     var details = {}; FIELDS.forEach(function(k){ details[k] = v(k); });
+    details.guests = guestKeys().map(function(k){ return v(k).replace(/;/g, ','); });
+    document.getElementById('guestsField').value = details.guests.join('; ');
     function ok(){ try { localStorage.setItem(KEY, JSON.stringify({f:first, n:count, d:details})); } catch(e) {} sending = false; btn.disabled = false; var wasEdit = editing; editing = false; upd.value = ''; showAll = false; reveal(first, wasEdit, count); }
     function fail(msg, fields){
       sending = false; btn.disabled = false;
-      if (fields && fields.length) { fields.forEach(function(f){ if (RULES[f]) serverMsg[f] = 'Please check this and try again.'; }); generalMsg = ''; showErrors(); }
+      if (fields && fields.length) { fields.forEach(function(f){ if (f === 'guests') guestKeys().forEach(function(k){ serverMsg[k] = 'Please check this name and try again.'; }); else if (RULES[f]) serverMsg[f] = 'Please check this and try again.'; }); generalMsg = ''; showErrors(); }
       else { generalMsg = msg; render(); errBox.scrollIntoView({behavior:'smooth', block:'center'}); }
     }
     if (PREVIEW) { ok(); return; }
@@ -324,7 +370,7 @@ label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(res){
         if (res && res.ok === true && res.status === 'accepted') ok();
-        else if (res && res.status === 'invalid') fail('Please check your details and try again.', (res.fields || []).filter(function(f){ return RULES[f]; }));
+        else if (res && res.status === 'invalid') fail('Please check your details and try again.', (res.fields || []).filter(function(f){ return RULES[f] || f === 'guests'; }));
         else fail('Something went wrong on our side. Please try again in a minute.');
       })
       .catch(function(){ fail('We couldn’t send that. Please check your connection and try again.'); });
