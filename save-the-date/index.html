@@ -58,6 +58,21 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
 .step button:disabled{opacity:.35;cursor:not-allowed}
 .count .help{flex-basis:100%;font-size:13px;color:#5f5848;margin-top:-4px}
 .edit{display:inline-block;margin-top:18px;background:none;border:0;color:var(--blue-deep);font:14px 'Jost',sans-serif;text-decoration:underline;cursor:pointer;padding:10px}
+.alert{display:none;text-align:left;margin:22px 0 0;padding:14px 16px 14px 14px;border:1px solid #d93025;border-left-width:5px;background:#fdecea;color:#8c1d18;border-radius:6px;font-size:15px}
+.alert.show{display:block}
+.alert:focus{outline:none}
+.alert .t{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.alert .t svg{flex:0 0 20px;margin-top:2px}
+.alert ul{margin:8px 0 0 30px;padding:0}
+.alert li{margin:4px 0}
+.alert a{color:#8c1d18;font-weight:500}
+.field-err{display:none;gap:6px;align-items:flex-start;font-size:14px;font-weight:500;color:#b3261e;line-height:1.4}
+.field-err svg{flex:0 0 16px;margin-top:2px}
+label.invalid .field-err{display:flex}
+label.invalid{color:#b3261e}
+label.invalid input{border-color:#d93025;box-shadow:0 0 0 1px #d93025;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23d93025'/%3E%3Cpath d='M12 7v6' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='16.6' r='1.3' fill='%23fff'/%3E%3C/svg%3E") no-repeat right 14px center/20px;padding-right:44px}
+label.valid input{border-color:#5b8f5d;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%232e7d32' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center/18px;padding-right:44px}
+.hint.err{color:#b3261e;font-weight:500;font-size:14px}
 [hidden]{display:none!important}
 @media (max-width:640px){
   body{padding:24px 12px}
@@ -84,6 +99,7 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
     <div class="pill" id="pill1">Step 1 of 2 · Tell us who’s coming</div>
     <h2 id="h2a">We’re getting married!</h2>
     <p class="lead" id="lead1">We’d love to have you there. Fill in a few quick details to see the date, so your invitation finds you.</p>
+    <div class="alert" id="errBox" role="alert" tabindex="-1"></div>
     <form id="sdForm" novalidate>
       <label class="full">Your full name
         <input type="text" name="name" autocomplete="name" placeholder="First and last name" required>
@@ -125,7 +141,7 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
       <input type="hidden" name="page" id="pageField">
       <input type="hidden" name="update" id="updateField" value="">
     </form>
-    <button type="submit" form="sdForm" class="go" id="goBtn" disabled>Reveal the date</button>
+    <button type="submit" form="sdForm" class="go" id="goBtn">Reveal the date</button>
     <p class="hint" id="hint" aria-live="polite"></p>
   </section>
 
@@ -192,31 +208,70 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
     form.elements.postal.placeholder = us ? '95130' : '';
   }
 
-  function missing(){
-    var m = [];
-    if (letters(v('name')) < 2) m.push('your name');
-    if (!phoneOk(v('phone'))) m.push('a valid mobile number');
-    if (!emailOk(v('email'))) m.push('a valid email');
-    if (v('street').length < 5 || letters(v('street')) < 2) m.push('your street address');
-    if (letters(v('city')) < 2) m.push('city');
-    if (letters(v('country')) < 2) m.push('country');
-    if (isUS(v('country'))) {
-      if (letters(v('region')) < 2) m.push('state');
-      if (!/^\d{5}(-\d{4})?$/.test(v('postal'))) m.push('a 5-digit ZIP code');
-    }
-    return m;
-  }
-  var editing = false;
-  function idleLabel(m){ return (editing ? 'Save changes' : 'Reveal the date') + (m.length ? '' : '  →'); }
-  function refresh(){
+  var ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d93025"/><path d="M12 7v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.3" fill="#fff"/></svg>';
+  var ORDER = ['name','phone','email','street','city','region','postal','country'];
+  var SHORT = {name:'Full name', phone:'Mobile number', email:'Email', street:'Street address', city:'City', region:'State', postal:'ZIP code', country:'Country'};
+  var RULES = {
+    name: function(){ return letters(v('name')) < 2 ? 'Please enter your full name.' : ''; },
+    phone: function(){ return !v('phone') ? 'Please enter your mobile number.' : !phoneOk(v('phone')) ? 'That number doesn’t look right. Use digits only. Outside the US, start with + and your country code.' : ''; },
+    email: function(){ return !v('email') ? 'Please enter your email.' : !emailOk(v('email')) ? 'That email doesn’t look right. Example: name@example.com' : ''; },
+    street: function(){ return !v('street') ? 'Please enter your street address.' : (v('street').length < 5 || letters(v('street')) < 2) ? 'Please include the street name, like 123 Main St.' : ''; },
+    city: function(){ return letters(v('city')) < 2 ? 'Please enter your city.' : ''; },
+    region: function(){ return isUS(v('country')) && letters(v('region')) < 2 ? 'Please enter your state.' : ''; },
+    postal: function(){ if (!isUS(v('country'))) return ''; return !v('postal') ? 'Please enter your ZIP code.' : !/^\d{5}(-\d{4})?$/.test(v('postal')) ? 'ZIP code should be 5 digits, like 95130.' : ''; },
+    country: function(){ return letters(v('country')) < 2 ? 'Please enter your country.' : ''; }
+  };
+  // Add an error line under each field.
+  ORDER.forEach(function(f){
+    var input = form.elements[f], lab = input.closest('label');
+    var e = document.createElement('span'); e.className = 'field-err'; e.id = 'err-' + f;
+    lab.appendChild(e); input.setAttribute('aria-describedby', e.id);
+  });
+  var errBox = document.getElementById('errBox');
+  var touched = {}, showAll = false, serverMsg = {}, generalMsg = '', editing = false;
+
+  function errors(){ var out = {}; ORDER.forEach(function(f){ var m = RULES[f]() || serverMsg[f] || ''; if (m) out[f] = m; }); return out; }
+  function render(){
     syncCountry();
-    var m = missing();
-    btn.disabled = m.length > 0;
-    hint.className = 'hint';
-    hint.textContent = m.length ? 'Still need ' + m.join(', ') + '.' : (editing ? 'All set! Tap to save.' : 'All set! Tap to see the date.');
-    btn.textContent = idleLabel(m);
+    var errs = errors(), shown = [];
+    ORDER.forEach(function(f){
+      var input = form.elements[f], lab = input.closest('label'), e = document.getElementById('err-' + f);
+      var show = !!errs[f] && (touched[f] || showAll);
+      lab.classList.toggle('invalid', show);
+      lab.classList.toggle('valid', !errs[f] && !!touched[f] && !!input.value.trim());
+      input.setAttribute('aria-invalid', show ? 'true' : 'false');
+      e.innerHTML = show ? ICON + '<span></span>' : '';
+      if (show) { e.lastChild.textContent = errs[f]; shown.push(f); }
+    });
+    if (generalMsg) {
+      errBox.innerHTML = '<div class="t">' + ICON.replace(/16/g,'20') + '<span></span></div>';
+      errBox.querySelector('.t span').textContent = generalMsg;
+      errBox.classList.add('show');
+    } else if (showAll && shown.length) {
+      errBox.innerHTML = '<div class="t">' + ICON.replace(/16/g,'20') + '<span>Please fix ' + (shown.length === 1 ? 'this' : 'these ' + shown.length + ' things') + ' to continue:</span></div><ul></ul>';
+      var ul = errBox.querySelector('ul');
+      shown.forEach(function(f){
+        var li = document.createElement('li'), a = document.createElement('a');
+        a.href = '#'; a.textContent = SHORT[f] + (serverMsg[f] ? ' needs checking' : v(f) ? ' doesn’t look right' : ' is missing');
+        a.onclick = function(ev){ ev.preventDefault(); var el = form.elements[f]; el.scrollIntoView({behavior:'smooth', block:'center'}); el.focus({preventScroll:true}); };
+        li.appendChild(a); ul.appendChild(li);
+      });
+      errBox.classList.add('show');
+    } else { errBox.classList.remove('show'); errBox.innerHTML = ''; }
+    var n = Object.keys(errs).length;
+    hint.className = (showAll && n) || generalMsg ? 'hint err' : 'hint';
+    hint.textContent = generalMsg ? generalMsg : (showAll && n) ? 'Please fix the highlighted fields above.' : '';
+    btn.textContent = editing ? 'Save changes' : 'Reveal the date';
+    return errs;
   }
-  form.addEventListener('input', refresh); refresh();
+  function refresh(){ return render(); }
+  form.addEventListener('input', function(ev){ var f = ev.target.name; if (serverMsg[f]) delete serverMsg[f]; generalMsg = ''; render(); });
+  form.addEventListener('focusout', function(ev){ var f = ev.target.name; if (RULES[f] && ev.target.value.trim()) { touched[f] = true; render(); } });
+  render();
+  function showErrors(){
+    showAll = true; render();
+    errBox.scrollIntoView({behavior:'smooth', block:'center'}); errBox.focus({preventScroll:true});
+  }
 
   // Calendar links: all-day, Fri Apr 28 to Sun Apr 30, 2028 (end date is exclusive).
   var title = 'Anjuli & Sanjay wedding weekend', where = 'Napa Valley, California', details = 'Save the date! Invitation and details to follow. anjuliandsanjay.com';
@@ -244,28 +299,33 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
     document.getElementById('pill1').textContent = 'Update your details';
     document.getElementById('h2a').textContent = 'Need to change something?';
     document.getElementById('lead1').textContent = 'Update anything below and tap Save changes. We’ll use your latest details.';
-    s2.hidden = true; s1.hidden = false; refresh();
+    touched = {}; serverMsg = {}; generalMsg = ''; showAll = false;
+    s2.hidden = true; s1.hidden = false; ORDER.forEach(function(f){ if (v(f)) touched[f] = true; }); render();
     s1.scrollIntoView({behavior:'smooth', block:'start'});
   };
 
-  var NAMES = {name:'your name', phone:'your mobile number', email:'your email', street:'your street address', city:'city', region:'state', postal:'ZIP code', country:'country', household:'household size'};
   var sending = false;
   form.addEventListener('submit', function(e){
     e.preventDefault();
     if (sending) return;
-    if (missing().length) { refresh(); return; }
+    generalMsg = '';
+    if (Object.keys(errors()).length) { showErrors(); return; }
     sending = true; btn.disabled = true; btn.textContent = 'Sending…';
     var first = v('name').split(/\s+/)[0];
     var details = {}; FIELDS.forEach(function(k){ details[k] = v(k); });
-    function ok(){ try { localStorage.setItem(KEY, JSON.stringify({f:first, n:count, d:details})); } catch(e) {} sending = false; var wasEdit = editing; editing = false; upd.value = ''; reveal(first, wasEdit, count); }
-    function fail(msg){ sending = false; hint.className = 'hint err'; hint.textContent = msg; btn.disabled = false; btn.textContent = idleLabel([]); }
+    function ok(){ try { localStorage.setItem(KEY, JSON.stringify({f:first, n:count, d:details})); } catch(e) {} sending = false; btn.disabled = false; var wasEdit = editing; editing = false; upd.value = ''; showAll = false; reveal(first, wasEdit, count); }
+    function fail(msg, fields){
+      sending = false; btn.disabled = false;
+      if (fields && fields.length) { fields.forEach(function(f){ if (RULES[f]) serverMsg[f] = 'Please check this and try again.'; }); generalMsg = ''; showErrors(); }
+      else { generalMsg = msg; render(); errBox.scrollIntoView({behavior:'smooth', block:'center'}); }
+    }
     if (PREVIEW) { ok(); return; }
     fetch(SCRIPT_URL, {method:'POST', body:new FormData(form)})
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(res){
         if (res && res.ok === true && res.status === 'accepted') ok();
-        else if (res && res.status === 'invalid') fail('Please check ' + ((res.fields || []).map(function(f){ return NAMES[f] || f; }).join(', ') || 'your details') + ' and try again.');
-        else fail('Something went wrong. Please try again in a minute.');
+        else if (res && res.status === 'invalid') fail('Please check your details and try again.', (res.fields || []).filter(function(f){ return RULES[f]; }));
+        else fail('Something went wrong on our side. Please try again in a minute.');
       })
       .catch(function(){ fail('We couldn’t send that. Please check your connection and try again.'); });
   });
