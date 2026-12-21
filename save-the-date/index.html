@@ -31,7 +31,7 @@ form{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:20px;text-al
 label{display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:var(--blue-ink)}
 input[type=text],input[type=tel],input[type=email]{height:52px;padding:0 16px;border:1px solid #b9ad92;border-radius:6px;background:#fff;font:16px 'Jost',sans-serif;color:var(--ink);width:100%}
 input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
-.count{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border:1px solid #b9ad92;border-radius:6px;background:#fff}
+.count{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:12px 16px;border:1px solid #b9ad92;border-radius:6px;background:#fff}
 .count span{font-size:15px;font-weight:500;color:var(--blue-ink)}
 .step{display:flex;align-items:center;gap:14px}
 .step button{width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue-ink)}
@@ -53,6 +53,11 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
 .cal a{display:inline-block;padding:15px 26px;border-radius:6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .cal .g{background:var(--blue);color:#fff}.cal .i{border:1px solid var(--blue);color:var(--blue-ink)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.note{font-size:13px;font-weight:400;color:#5f5848;margin-top:-2px}
+.sub{grid-column:1/-1;margin-top:6px;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--blue-ink);border-top:1px solid #e6dcc4;padding-top:16px}
+.step button:disabled{opacity:.35;cursor:not-allowed}
+.count .help{flex-basis:100%;font-size:13px;color:#5f5848;margin-top:-4px}
+.edit{display:inline-block;margin-top:18px;background:none;border:0;color:var(--blue-deep);font:14px 'Jost',sans-serif;text-decoration:underline;cursor:pointer;padding:10px}
 [hidden]{display:none!important}
 @media (max-width:640px){
   body{padding:24px 12px}
@@ -76,33 +81,50 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
   <div class="names">Anjuli <em>&amp;</em> Sanjay</div>
 
   <section id="step1">
-    <div class="pill">Step 1 of 2 · Tell us who’s coming</div>
-    <h2>We’re getting married!</h2>
-    <p class="lead">We’d love to have you there. Fill in a few quick details to see the date, so your invitation finds you.</p>
+    <div class="pill" id="pill1">Step 1 of 2 · Tell us who’s coming</div>
+    <h2 id="h2a">We’re getting married!</h2>
+    <p class="lead" id="lead1">We’d love to have you there. Fill in a few quick details to see the date, so your invitation finds you.</p>
     <form id="sdForm" novalidate>
       <label class="full">Your full name
         <input type="text" name="name" autocomplete="name" placeholder="First and last name" required>
       </label>
       <div class="count full">
-        <span id="countLbl">How many people, including you?</span>
+        <span id="countLbl">How many people are in your household?</span>
         <div class="step" role="group" aria-labelledby="countLbl">
           <button type="button" id="minus" aria-label="One fewer person">−</button>
           <output id="countOut" aria-live="polite">1</output>
           <button type="button" id="plus" class="plus" aria-label="One more person">+</button>
         </div>
+        <span class="help">This helps us address your invitation. No RSVP needed yet.</span>
       </div>
       <input type="hidden" name="party_size" id="partySize" value="1">
       <label>Mobile number
         <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555" required>
+        <span class="note">Outside the US? Include your country code.</span>
       </label>
       <label>Email
         <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
       </label>
-      <label class="full">Mailing address
-        <input type="text" name="address" autocomplete="street-address" placeholder="Street, city, state, ZIP" required>
+      <div class="sub">Mailing address</div>
+      <label class="full">Street address
+        <input type="text" name="street" autocomplete="address-line1" placeholder="123 Main St, Apt 4" required>
       </label>
+      <label>City
+        <input type="text" name="city" autocomplete="address-level2" required>
+      </label>
+      <label><span id="regionLbl">State</span>
+        <input type="text" name="region" autocomplete="address-level1" placeholder="CA">
+      </label>
+      <label><span id="postalLbl">ZIP code</span>
+        <input type="text" name="postal" autocomplete="postal-code" placeholder="95130">
+      </label>
+      <label>Country
+        <input type="text" name="country" autocomplete="country-name" list="countries" value="United States" required>
+      </label>
+      <datalist id="countries"><option value="United States"><option value="Australia"><option value="Canada"><option value="Fiji"><option value="India"><option value="New Zealand"><option value="United Kingdom"><option value="Singapore"><option value="United Arab Emirates"></datalist>
       <div class="hp" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="page" id="pageField">
+      <input type="hidden" name="update" id="updateField" value="">
     </form>
     <button type="submit" form="sdForm" class="go" id="goBtn" disabled>Reveal the date</button>
     <p class="hint" id="hint" aria-live="polite"></p>
@@ -117,43 +139,83 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
       <div class="year"><i></i><b>2028</b><i></i></div>
     </div>
     <div class="place">Napa Valley, California</div>
-    <p class="party" id="partyLine">Invitation and details to follow.</p>
+    <p class="party" id="partyLine">We’ve saved your details. Invitation and details to follow.</p>
     <div class="cal">
       <a class="g" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a>
       <a class="i" id="ical" download="anjuli-sanjay-wedding.ics">Apple / Outlook</a>
     </div>
+    <button type="button" class="edit" id="editBtn">Edit my details</button>
   </section>
 </main>
 
 <script>
 (function(){
-  // Paste the Apps Script web app URL here once it is deployed.
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHbEDDHw2bUEgQ229SSkO1cNuDknnBNZpLXdg0Zm_xBpWZR3ELWOwteQ0IoBgJvuay/exec';
   var PREVIEW = SCRIPT_URL.indexOf('https://script.google.com/') !== 0;
+  var MAX = 10, KEY = 'as_std';
 
   var form = document.getElementById('sdForm'), btn = document.getElementById('goBtn'), hint = document.getElementById('hint');
   var s1 = document.getElementById('step1'), s2 = document.getElementById('step2');
+  var minus = document.getElementById('minus'), plus = document.getElementById('plus');
   var count = 1, out = document.getElementById('countOut'), party = document.getElementById('partySize');
+  var upd = document.getElementById('updateField');
   document.getElementById('pageField').value = location.href.slice(0, 200);
 
-  function setCount(n){ count = Math.max(1, Math.min(10, n)); out.textContent = count; party.value = count; }
-  document.getElementById('minus').onclick = function(){ setCount(count - 1); };
-  document.getElementById('plus').onclick = function(){ setCount(count + 1); };
+  function setCount(n){ count = Math.max(1, Math.min(MAX, n)); out.textContent = count; party.value = count; minus.disabled = count <= 1; plus.disabled = count >= MAX; }
+  minus.onclick = function(){ setCount(count - 1); };
+  plus.onclick = function(){ setCount(count + 1); };
+  setCount(1);
+
+  // Same rules as the Apps Script.
+  function letters(s){ var m = String(s).match(/\p{L}/gu); return m ? m.length : 0; }
+  function phoneOk(s){
+    s = s.trim(); if (!/^\+?[0-9()\-.\s]+$/.test(s)) return false;
+    var d = s.replace(/\D/g, ''); if (d.length < 7 || d.length > 15) return false;
+    return !/^(\d)\1+$/.test(d);
+  }
+  function emailOk(s){
+    var parts = s.trim().split('@'); if (parts.length !== 2) return false;
+    var local = parts[0], labels = parts[1].split('.');
+    if (!/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~.-]{1,64}$/.test(local)) return false;
+    if (local[0] === '.' || local[local.length-1] === '.' || local.indexOf('..') !== -1) return false;
+    if (labels.length < 2) return false;
+    for (var i = 0; i < labels.length; i++) if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(labels[i])) return false;
+    return /^[A-Za-z]{2,}$/.test(labels[labels.length-1]);
+  }
+  function isUS(c){ return /^(us|usa|u\.s\.?|u\.s\.a\.?|united states( of america)?|america)$/i.test(String(c).trim()); }
+  function v(n){ return form.elements[n].value.trim(); }
+
+  function syncCountry(){
+    var us = isUS(v('country'));
+    document.getElementById('regionLbl').textContent = us ? 'State' : 'State / region (optional)';
+    document.getElementById('postalLbl').textContent = us ? 'ZIP code' : 'Postal code (optional)';
+    form.elements.region.placeholder = us ? 'CA' : '';
+    form.elements.postal.placeholder = us ? '95130' : '';
+  }
 
   function missing(){
     var m = [];
-    if (!form.name.value.trim()) m.push('your name');
-    if (form.phone.value.replace(/\D/g,'').length < 10) m.push('a mobile number');
-    if (!/^\S+@\S+\.\S+$/.test(form.email.value.trim())) m.push('an email');
-    if (form.address.value.trim().length < 8) m.push('a mailing address');
+    if (letters(v('name')) < 2) m.push('your name');
+    if (!phoneOk(v('phone'))) m.push('a valid mobile number');
+    if (!emailOk(v('email'))) m.push('a valid email');
+    if (v('street').length < 5 || letters(v('street')) < 2) m.push('your street address');
+    if (letters(v('city')) < 2) m.push('city');
+    if (letters(v('country')) < 2) m.push('country');
+    if (isUS(v('country'))) {
+      if (letters(v('region')) < 2) m.push('state');
+      if (!/^\d{5}(-\d{4})?$/.test(v('postal'))) m.push('a 5-digit ZIP code');
+    }
     return m;
   }
+  var editing = false;
+  function idleLabel(m){ return (editing ? 'Save changes' : 'Reveal the date') + (m.length ? '' : '  →'); }
   function refresh(){
+    syncCountry();
     var m = missing();
     btn.disabled = m.length > 0;
     hint.className = 'hint';
-    hint.textContent = m.length ? 'Still need ' + m.join(', ') + '.' : 'All set! Tap to see the date.';
-    btn.textContent = m.length ? 'Reveal the date' : 'Reveal the date  →';
+    hint.textContent = m.length ? 'Still need ' + m.join(', ') + '.' : (editing ? 'All set! Tap to save.' : 'All set! Tap to see the date.');
+    btn.textContent = idleLabel(m);
   }
   form.addEventListener('input', refresh); refresh();
 
@@ -163,29 +225,47 @@ input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--
   var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//anjuliandsanjay//EN','BEGIN:VEVENT','UID:wedding-20280428@anjuliandsanjay.com','DTSTAMP:20261221T000000Z','DTSTART;VALUE=DATE:20280428','DTEND;VALUE=DATE:20280501','SUMMARY:' + title,'LOCATION:' + where,'DESCRIPTION:' + details,'END:VEVENT','END:VCALENDAR'].join('\r\n');
   document.getElementById('ical').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
 
-  function reveal(first, n){
+  var FIELDS = ['name','phone','email','street','city','region','postal','country'];
+  function reveal(first, updated){
     s1.hidden = true; s2.hidden = false;
-    document.getElementById('thanks').textContent = 'Thank you' + (first ? ', ' + first : '') + '! Here’s our date.';
-    document.getElementById('partyLine').textContent = (n > 1 ? 'We’ve got your party of ' + n + ' down. ' : n === 1 ? 'We’ve got you down for 1. ' : '') + 'Invitation and details to follow.';
+    document.getElementById('thanks').textContent = updated ? 'Thanks' + (first ? ', ' + first : '') + '! Your details are updated.' : 'Thank you' + (first ? ', ' + first : '') + '! Here’s our date.';
+    document.getElementById('partyLine').textContent = 'We’ve saved your details. Invitation and details to follow.';
     s2.scrollIntoView({behavior:'smooth', block:'center'});
   }
+  function saved(){ try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) { return null; } }
 
   // Returning visitors who already shared details see the date right away.
-  try { var saved = JSON.parse(localStorage.getItem('as_std') || 'null'); if (saved) reveal(saved.f, saved.n); } catch(e) {}
+  var prev = saved(); if (prev) reveal(prev.f, false);
 
+  document.getElementById('editBtn').onclick = function(){
+    var p = saved() || {}; var d = p.d || {};
+    FIELDS.forEach(function(k){ if (d[k] != null) form.elements[k].value = d[k]; });
+    setCount(p.n || 1);
+    editing = true; upd.value = '1';
+    document.getElementById('pill1').textContent = 'Update your details';
+    document.getElementById('h2a').textContent = 'Need to change something?';
+    document.getElementById('lead1').textContent = 'Update anything below and tap Save changes. We’ll use your latest details.';
+    s2.hidden = true; s1.hidden = false; refresh();
+    s1.scrollIntoView({behavior:'smooth', block:'start'});
+  };
+
+  var NAMES = {name:'your name', phone:'your mobile number', email:'your email', street:'your street address', city:'city', region:'state', postal:'ZIP code', country:'country', household:'household size'};
+  var sending = false;
   form.addEventListener('submit', function(e){
     e.preventDefault();
+    if (sending) return;
     if (missing().length) { refresh(); return; }
-    btn.disabled = true; btn.textContent = 'Sending…';
-    var first = form.name.value.trim().split(/\s+/)[0];
-    function ok(){ try { localStorage.setItem('as_std', JSON.stringify({f:first, n:count})); } catch(e) {} reveal(first, count); }
-    function fail(msg){ hint.className = 'hint err'; hint.textContent = msg; btn.disabled = false; btn.textContent = 'Reveal the date  →'; }
+    sending = true; btn.disabled = true; btn.textContent = 'Sending…';
+    var first = v('name').split(/\s+/)[0];
+    var details = {}; FIELDS.forEach(function(k){ details[k] = v(k); });
+    function ok(){ try { localStorage.setItem(KEY, JSON.stringify({f:first, n:count, d:details})); } catch(e) {} sending = false; var wasEdit = editing; editing = false; upd.value = ''; reveal(first, wasEdit); }
+    function fail(msg){ sending = false; hint.className = 'hint err'; hint.textContent = msg; btn.disabled = false; btn.textContent = idleLabel([]); }
     if (PREVIEW) { ok(); return; }
     fetch(SCRIPT_URL, {method:'POST', body:new FormData(form)})
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(res){
         if (res && res.ok === true && res.status === 'accepted') ok();
-        else if (res && res.status === 'invalid') fail('Please check your details and try again.');
+        else if (res && res.status === 'invalid') fail('Please check ' + ((res.fields || []).map(function(f){ return NAMES[f] || f; }).join(', ') || 'your details') + ' and try again.');
         else fail('Something went wrong. Please try again in a minute.');
       })
       .catch(function(){ fail('We couldn’t send that. Please check your connection and try again.'); });
