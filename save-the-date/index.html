@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Save the Date · Anjuli &amp; Sanjay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#3f78bf;--blue-ink:#1c3f6e;--blue-deep:#2c5d9c;--gold:#e0b54a;--gold-deep:#c89a32;--gold-ink:#8a6818;--ivory:#f8f3e9;--paper:#fbf8f2;--ink:#2b2b2b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;color:var(--ink);background:var(--ivory);line-height:1.5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:48px 20px}
+.serif{font-family:'Cormorant Garamond',serif}
+.card{position:relative;width:100%;max-width:760px;background:var(--paper);border:1px solid var(--gold);outline:1px solid rgba(224,181,74,.45);outline-offset:8px;padding:56px 64px 52px;text-align:center;box-shadow:0 20px 60px rgba(28,63,110,.10)}
+.fl{position:absolute;width:120px;height:120px;pointer-events:none}
+.fl.tl{top:6px;left:6px}.fl.br{bottom:6px;right:6px;transform:scale(-1,-1)}
+.fl path{stroke:var(--gold-deep);stroke-width:1.1;stroke-linecap:round;fill:none}
+.mono{font-family:'Cormorant Garamond',serif;font-weight:700;letter-spacing:.24em;color:var(--gold-ink);font-size:24px}
+h1{margin-top:16px;font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:84px;line-height:1;color:var(--blue-ink)}
+.rule{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px auto 0;max-width:260px}
+.rule i{height:1px;background:var(--gold);flex:1}.rule b{width:7px;height:7px;border:1px solid var(--gold-deep);transform:rotate(45deg)}
+.names{margin-top:14px;font-family:'Cormorant Garamond',serif;font-size:36px;letter-spacing:.03em;color:var(--blue-ink)}
+.names em{color:var(--gold-deep)}
+.pill{display:inline-block;margin-top:26px;padding:6px 16px;border-radius:999px;background:#e8eff8;color:var(--blue-ink);font-size:13px;font-weight:500}
+.pill.gold{background:#f3ead2;color:#6e5312}
+h2{margin-top:16px;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:30px;color:var(--blue-ink)}
+.lead{margin:10px auto 0;max-width:500px;font-size:16px;color:#444}
+form{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+.full{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:8px;font-size:15px;font-weight:500;color:var(--blue-ink)}
+input[type=text],input[type=tel],input[type=email]{height:52px;padding:0 16px;border:1px solid #b9ad92;border-radius:6px;background:#fff;font:16px 'Jost',sans-serif;color:var(--ink);width:100%}
+input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.count{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;border:1px solid #b9ad92;border-radius:6px;background:#fff}
+.count span{font-size:15px;font-weight:500;color:var(--blue-ink)}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue-ink)}
+.step button.plus{background:var(--blue);color:#fff;border:0}
+.step output{min-width:28px;text-align:center;font-size:26px;font-weight:500;color:var(--blue-ink)}
+.go{margin-top:28px;width:100%;min-height:56px;border:0;border-radius:6px;background:var(--blue);color:#fff;font:500 15px 'Jost',sans-serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.go:disabled{background:#d9d3c4;color:#5f5848;cursor:not-allowed}
+.hint{margin-top:12px;font-size:13px;color:#666;min-height:20px}
+.hint.err{color:#a3271f}
+.date{margin-top:26px;color:var(--blue-ink);font-family:'Cormorant Garamond',serif;line-height:1}
+.days{font-family:'Jost',sans-serif;font-size:13px;letter-spacing:.32em;text-transform:uppercase}
+.big{margin-top:12px;font-size:64px;font-weight:500;white-space:nowrap}
+.year{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:10px}
+.year i{height:1px;width:110px;background:var(--gold)}
+.year b{font-size:60px;font-weight:600;letter-spacing:.14em;color:var(--gold-ink)}
+.place{margin-top:22px;font-size:14px;letter-spacing:.32em;text-transform:uppercase}
+.party{margin-top:22px;font-size:16px;color:#444}
+.cal{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:24px}
+.cal a{display:inline-block;padding:15px 26px;border-radius:6px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.cal .g{background:var(--blue);color:#fff}.cal .i{border:1px solid var(--blue);color:var(--blue-ink)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  body{padding:24px 12px}
+  .card{padding:44px 22px 40px;outline-offset:5px}
+  .fl{width:80px;height:80px}
+  h1{font-size:56px}.names{font-size:28px}h2{font-size:26px}
+  form{grid-template-columns:1fr}
+  .count{flex-wrap:wrap}
+  .big{font-size:46px}.year b{font-size:44px}.year i{width:60px}
+}
+</style>
+</head>
+<body>
+<main class="card">
+  <svg class="fl tl" viewBox="0 0 150 150" aria-hidden="true"><path d="M6 60 C30 56 44 40 50 14 M6 60 C26 64 40 60 52 50 M6 60 C24 78 22 96 14 112 M30 30 C40 36 42 46 40 56"/><circle cx="50" cy="14" r="4" fill="#e0b54a"/><circle cx="40" cy="56" r="3" fill="#3f78bf"/></svg>
+  <svg class="fl br" viewBox="0 0 150 150" aria-hidden="true"><path d="M6 60 C30 56 44 40 50 14 M6 60 C26 64 40 60 52 50 M6 60 C24 78 22 96 14 112 M30 30 C40 36 42 46 40 56"/><circle cx="50" cy="14" r="4" fill="#e0b54a"/><circle cx="40" cy="56" r="3" fill="#3f78bf"/></svg>
+
+  <div class="mono">A &amp; S</div>
+  <h1>Save the Date</h1>
+  <div class="rule" aria-hidden="true"><i></i><b></b><i></i></div>
+  <div class="names">Anjuli <em>&amp;</em> Sanjay</div>
+
+  <section id="step1">
+    <div class="pill">Step 1 of 2 · Tell us who’s coming</div>
+    <h2>We’re getting married!</h2>
+    <p class="lead">We’d love to have you there. Fill in a few quick details to see the date, so your invitation finds you.</p>
+    <form id="sdForm" novalidate>
+      <label class="full">Your full name
+        <input type="text" name="name" autocomplete="name" placeholder="First and last name" required>
+      </label>
+      <div class="count full">
+        <span id="countLbl">How many people, including you?</span>
+        <div class="step" role="group" aria-labelledby="countLbl">
+          <button type="button" id="minus" aria-label="One fewer person">−</button>
+          <output id="countOut" aria-live="polite">1</output>
+          <button type="button" id="plus" class="plus" aria-label="One more person">+</button>
+        </div>
+      </div>
+      <input type="hidden" name="party_size" id="partySize" value="1">
+      <label>Mobile number
+        <input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="(555) 555-5555" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+      </label>
+      <label class="full">Mailing address
+        <input type="text" name="address" autocomplete="street-address" placeholder="Street, city, state, ZIP" required>
+      </label>
+      <div class="hp" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+      <input type="hidden" name="page" id="pageField">
+    </form>
+    <button type="submit" form="sdForm" class="go" id="goBtn" disabled>Reveal the date</button>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </section>
+
+  <section id="step2" hidden>
+    <div class="pill gold">Step 2 of 2 · You’re on the list</div>
+    <h2 id="thanks">Thank you! Here’s our date.</h2>
+    <div class="date">
+      <div class="days">Fri · Sat · Sun</div>
+      <div class="big">April 28–30</div>
+      <div class="year"><i></i><b>2028</b><i></i></div>
+    </div>
+    <div class="place">Napa Valley, California</div>
+    <p class="party" id="partyLine">Formal invitation to follow.</p>
+    <div class="cal">
+      <a class="g" id="gcal" target="_blank" rel="noopener">Add to Google Calendar</a>
+      <a class="i" id="ical" download="anjuli-sanjay-wedding.ics">Apple / Outlook</a>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  // Paste the Apps Script web app URL here once it is deployed.
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHbEDDHw2bUEgQ229SSkO1cNuDknnBNZpLXdg0Zm_xBpWZR3ELWOwteQ0IoBgJvuay/exec';
+  var PREVIEW = SCRIPT_URL.indexOf('https://script.google.com/') !== 0;
+
+  var form = document.getElementById('sdForm'), btn = document.getElementById('goBtn'), hint = document.getElementById('hint');
+  var s1 = document.getElementById('step1'), s2 = document.getElementById('step2');
+  var count = 1, out = document.getElementById('countOut'), party = document.getElementById('partySize');
+  document.getElementById('pageField').value = location.href.slice(0, 200);
+
+  function setCount(n){ count = Math.max(1, Math.min(10, n)); out.textContent = count; party.value = count; }
+  document.getElementById('minus').onclick = function(){ setCount(count - 1); };
+  document.getElementById('plus').onclick = function(){ setCount(count + 1); };
+
+  function missing(){
+    var m = [];
+    if (!form.name.value.trim()) m.push('your name');
+    if (form.phone.value.replace(/\D/g,'').length < 10) m.push('a mobile number');
+    if (!/^\S+@\S+\.\S+$/.test(form.email.value.trim())) m.push('an email');
+    if (form.address.value.trim().length < 8) m.push('a mailing address');
+    return m;
+  }
+  function refresh(){
+    var m = missing();
+    btn.disabled = m.length > 0;
+    hint.className = 'hint';
+    hint.textContent = m.length ? 'Still need ' + m.join(', ') + '.' : 'All set! Tap to see the date.';
+    btn.textContent = m.length ? 'Reveal the date' : 'Reveal the date  →';
+  }
+  form.addEventListener('input', refresh); refresh();
+
+  // Calendar links: all-day, Fri Apr 28 to Sun Apr 30, 2028 (end date is exclusive).
+  var title = 'Anjuli & Sanjay wedding weekend', where = 'Napa Valley, California', details = 'Save the date! Formal invitation to follow. anjuliandsanjay.com';
+  document.getElementById('gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=20280428/20280501&location=' + encodeURIComponent(where) + '&details=' + encodeURIComponent(details);
+  var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//anjuliandsanjay//EN','BEGIN:VEVENT','UID:wedding-20280428@anjuliandsanjay.com','DTSTAMP:20261221T000000Z','DTSTART;VALUE=DATE:20280428','DTEND;VALUE=DATE:20280501','SUMMARY:' + title,'LOCATION:' + where,'DESCRIPTION:' + details,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  document.getElementById('ical').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+
+  function reveal(first, n){
+    s1.hidden = true; s2.hidden = false;
+    document.getElementById('thanks').textContent = 'Thank you' + (first ? ', ' + first : '') + '! Here’s our date.';
+    document.getElementById('partyLine').textContent = (n > 1 ? 'We’ve got your party of ' + n + ' down. ' : n === 1 ? 'We’ve got you down for 1. ' : '') + 'Formal invitation to follow.';
+    s2.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  // Returning visitors who already shared details see the date right away.
+  try { var saved = JSON.parse(localStorage.getItem('as_std') || 'null'); if (saved) reveal(saved.f, saved.n); } catch(e) {}
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (missing().length) { refresh(); return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    var first = form.name.value.trim().split(/\s+/)[0];
+    function ok(){ try { localStorage.setItem('as_std', JSON.stringify({f:first, n:count})); } catch(e) {} reveal(first, count); }
+    function fail(msg){ hint.className = 'hint err'; hint.textContent = msg; btn.disabled = false; btn.textContent = 'Reveal the date  →'; }
+    if (PREVIEW) { ok(); return; }
+    fetch(SCRIPT_URL, {method:'POST', body:new FormData(form)})
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(res){
+        if (res && res.ok === true && res.status === 'accepted') ok();
+        else if (res && res.status === 'invalid') fail('Please check your details and try again.');
+        else fail('Something went wrong. Please try again in a minute.');
+      })
+      .catch(function(){ fail('We couldn’t send that. Please check your connection and try again.'); });
+  });
+})();
+</script>
+</body>
+</html>

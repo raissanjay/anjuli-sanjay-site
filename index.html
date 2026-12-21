@@ -4,698 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Anjuli &amp; Sanjay — We're Engaged</title>
+<title>Anjuli &amp; Sanjay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{
-  --blue:#3f78bf;--blue-deep:#2c5d9c;--blue-ink:#1c3f6e;
-  --gold:#e0b54a;--gold-deep:#c89a32;
-  --ivory:#f8f3e9;--paper:#fbf8f2;--photo:#dde6f1;--ink:#2b2b2b;
-}
+:root{--blue:#3f78bf;--ink:#1c3f6e;--gold:#e0b54a;--gold-soft:#f0d486;--gold-ink:#8a6818;--paper:#fbf8f2;--text:#2b2b2b}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;color:var(--ink);background:var(--paper);line-height:1.6}
-img{display:block;max-width:100%}
+body{font-family:'Jost',sans-serif;color:var(--text);background:var(--paper);line-height:1.6}
 .serif{font-family:'Cormorant Garamond',serif}
-.eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold-deep)}
-.rulec{display:flex;align-items:center;justify-content:center;gap:14px;margin:20px auto;max-width:300px}
-.rulec .ln{height:1px;background:var(--gold);flex:1;opacity:.6}
-.rulec .dot{width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg)}
-.flsvg path{stroke:var(--gold);stroke-width:1.1;stroke-linecap:round;opacity:.85;fill:none}
+img{display:block;max-width:100%}
+.eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase}
 
-/* NAV */
-.nav{position:sticky;top:0;z-index:60;background:var(--blue);text-align:center;padding:22px 0 16px;box-shadow:0 2px 24px rgba(28,63,110,.18)}
-.nav .mono{font-family:'Cormorant Garamond';font-weight:700;letter-spacing:.24em;color:var(--gold);font-size:26px}
-.nav .links{margin-top:14px;display:flex;justify-content:center;gap:36px;flex-wrap:wrap}
-.nav .links a{font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-decoration:none;opacity:.94;padding-bottom:4px;transition:.2s}
-.nav .links a:hover{color:#fff;border-bottom:1.5px solid var(--gold)}
-.nav .links a.on{border-bottom:1.5px solid var(--gold)}
+/* Hero */
+.hero{position:relative;min-height:92vh;min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;overflow:hidden;background:var(--ink)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(18,40,72,.88) 0%,rgba(18,40,72,.35) 45%,rgba(18,40,72,.15) 100%)}
+nav{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px 48px;flex-wrap:wrap}
+nav .mono{font-family:'Cormorant Garamond',serif;font-weight:700;letter-spacing:.24em;color:var(--gold-soft);font-size:24px}
+nav .links{display:flex;gap:30px}
+nav a{color:#fff;text-decoration:none;font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;padding:10px 0;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+nav a:hover{color:var(--gold-soft)}
+.hero .copy{position:relative;z-index:1;padding:0 48px 72px;max-width:820px}
+.hero .eyebrow{color:var(--gold-soft)}
+.hero h1{margin-top:14px;font-family:'Cormorant Garamond',serif;font-weight:400;font-style:italic;font-size:clamp(52px,8vw,96px);line-height:1}
+.hero h1 span{color:var(--gold)}
+.hero p.sub{margin-top:14px;font-family:'Cormorant Garamond',serif;font-size:clamp(22px,2.6vw,28px)}
 
-/* HERO */
-.hero{position:relative;background:var(--blue);color:#fff;text-align:center;padding:54px 24px 82px;overflow:hidden}
-.corner{position:absolute;width:190px;height:190px;pointer-events:none}
-.corner.tl{top:-4px;left:-4px}
-.corner.tr{top:-4px;right:-4px;transform:scaleX(-1)}
-.corner.bl{bottom:-4px;left:-4px;transform:scaleY(-1)}
-.corner.br{bottom:-4px;right:-4px;transform:scale(-1,-1)}
-.kicker{font-size:13px;letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-top:6px}
-.names{font-family:'Cormorant Garamond';font-weight:500;font-size:clamp(58px,11vw,108px);line-height:1.02;margin:16px 0 4px}
-.names .amp{color:var(--gold);font-style:italic}
-.sub{font-family:'Cormorant Garamond';font-style:italic;font-size:clamp(19px,2.6vw,26px);color:#eef4fb}
-.count{display:flex;justify-content:center;margin:24px 0 4px}
-.count div{padding:0 clamp(16px,3.4vw,28px);border-right:1px solid rgba(255,255,255,.25)}
-.count div:last-child{border:none}
-.count b{font-family:'Cormorant Garamond';font-weight:600;font-size:clamp(32px,5vw,46px);color:var(--gold);display:block;line-height:1}
-.count span{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#cfe0f4;margin-top:8px;display:block}
-.btn{display:inline-block;background:var(--gold);color:var(--blue-ink);font-weight:500;letter-spacing:.22em;text-transform:uppercase;font-size:12.5px;padding:16px 50px;text-decoration:none;margin-top:32px;transition:.2s;border:1px solid var(--gold)}
-.btn:hover{background:var(--gold-deep);border-color:var(--gold-deep);transform:translateY(-2px)}
-.btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
-.btn.ghost:hover{background:#fff;color:var(--blue-ink)}
-.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
-.btn.blue:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
-.btn.line{background:transparent;color:var(--blue);border-color:var(--blue)}
-.btn.line:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-.doneBtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+/* Gallery */
+.gallery{max-width:1180px;margin:0 auto;padding:88px 48px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ghead .eyebrow{color:var(--gold-ink)}
+.ghead h2{margin-top:10px;font-family:'Cormorant Garamond',serif;font-weight:500;font-size:clamp(34px,4vw,46px);color:var(--ink);line-height:1.1}
+.ghead p{font-size:14px;color:#5f5848}
+.grid{margin-top:32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:320px 320px;gap:16px}
+.tile{position:relative;overflow:hidden;background:#dde6f1}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.tile:hover img{transform:scale(1.03)}
+.tile figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 12px;color:#fff;font-size:12px;letter-spacing:.24em;text-transform:uppercase;background:linear-gradient(to top,rgba(18,40,72,.75),rgba(18,40,72,0))}
+.t-paris{grid-column:1/3;grid-row:1}
+.t-london{grid-column:3;grid-row:1/3}
+.t-ucla{grid-column:1;grid-row:2}
+.t-japan{grid-column:2;grid-row:2}
 
-/* STRIP */
-.strip{background:var(--ivory);text-align:center;padding:34px 20px}
-.strip .d{font-family:'Cormorant Garamond';font-size:clamp(26px,3.6vw,36px);color:var(--blue-ink)}
-.strip .l{font-size:12.5px;letter-spacing:.26em;text-transform:uppercase;color:#9a8552;margin-top:9px}
+/* Story */
+.story{background:var(--ink);color:#fff;padding:80px 48px;display:flex;flex-wrap:wrap;gap:48px;align-items:center;justify-content:center}
+.story .pics{display:flex;gap:14px}
+.story .pics img{width:380px;height:280px;object-fit:cover;object-position:40% 40%}
+.story .text{flex:0 1 540px}
+.story .eyebrow{color:var(--gold-soft)}
+.story .lead{margin-top:14px;font-family:'Cormorant Garamond',serif;font-size:28px;line-height:1.4}
+.story .note{margin-top:18px;font-size:15px;color:#dde6f1}
 
-/* SECTIONS */
-section{padding:clamp(58px,8vw,92px) clamp(22px,6vw,64px)}
-.wrap{max-width:1060px;margin:0 auto}
-.center{text-align:center}
-.h2{font-family:'Cormorant Garamond';font-weight:600;color:var(--blue-ink);font-size:clamp(30px,4.4vw,48px);line-height:1.1}
+footer{background:#16335a;color:#dde6f1;text-align:center;padding:40px 24px}
+footer .mono{font-family:'Cormorant Garamond',serif;font-weight:700;letter-spacing:.24em;color:var(--gold-soft);font-size:22px}
+footer p{margin-top:8px;font-size:13px;letter-spacing:.12em}
 
-/* STORY */
-.story{background:#fff;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(30px,6vw,64px);align-items:center}
-.story p{font-size:16px;color:#4a4a4a;margin-top:6px}
-.story .pic{aspect-ratio:4/5;border-radius:4px;overflow:hidden;box-shadow:0 22px 54px rgba(28,63,110,.22);border:1px solid #eadfca}
-.story .pic img{width:100%;height:100%;object-fit:cover}
-.story .rulel{display:flex;align-items:center;gap:12px;margin:16px 0;max-width:210px}
-.story .rulel .ln{height:1px;background:var(--gold);flex:1;opacity:.6}
-.story .rulel .dot{width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg)}
-
-/* SCHEDULE (blue band) */
-.sched{background:var(--blue);color:#fff;text-align:center;position:relative;overflow:hidden}
-.sched .eyebrow{color:var(--gold)}.sched .h2{color:#fff}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px}
-.card{background:rgba(255,255,255,.07);border:1px solid rgba(224,181,74,.4);border-radius:6px;padding:34px 24px}
-.card .ic{font-family:'Cormorant Garamond';font-size:30px;color:var(--gold)}
-.card h3{font-family:'Cormorant Garamond';font-weight:600;font-size:24px;color:var(--gold);margin:8px 0 12px}
-.card p{font-size:14px;color:#e4edf8;line-height:1.75}
-
-/* TRAVEL */
-.travel{background:var(--paper);text-align:center}
-.tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:42px;text-align:left}
-.tbox{background:#fff;border:1px solid #ece3d2;border-radius:6px;padding:30px 30px}
-.tbox h3{font-family:'Cormorant Garamond';font-weight:600;font-size:23px;color:var(--blue-ink)}
-.tbox p{font-size:14.5px;color:#5a5a5a;margin-top:8px}
-.tbox .tag{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-deep)}
-.tbox .tlink{display:inline-block;margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);text-decoration:none;border-bottom:1.5px solid var(--gold);padding-bottom:3px}
-.tintro{max-width:680px;margin:0 auto;color:#5a5a5a;font-size:16px}
-.tnote{margin-top:30px;color:#8a7a55;font-size:13px}
-
-/* GALLERY (story) */
-.gallery{background:var(--ivory);text-align:center}
-.storyintro{background:#fff}
-.gstory{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:46px}
-.gitem{display:flex;flex-direction:column;text-align:center}
-.gframe{aspect-ratio:4/5;overflow:hidden;border-radius:4px;box-shadow:0 12px 30px rgba(28,63,110,.16);background:var(--photo)}
-.gframe img{width:100%;height:100%;object-fit:cover;transition:.55s}
-.gitem:hover .gframe img{transform:scale(1.05)}
-.gnum{font-family:'Cormorant Garamond';font-style:italic;font-size:19px;color:var(--gold-deep);margin:16px 0 3px}
-.gcap{font-family:'Cormorant Garamond';font-weight:600;font-size:18px;color:var(--blue-ink);line-height:1.25}
-.gloc{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#9a8552;margin-top:7px}
-.gframe.soon{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--blue),var(--blue-deep))}
-.gframe.soon span{color:var(--gold-light);font-family:'Cormorant Garamond';font-style:italic;font-size:15px;padding:0 10px;text-align:center;line-height:1.4}
-/* Gallery photo viewer (lightbox) */
-.gframe {
-  cursor: pointer;
+@media (max-width:760px){
+  nav{padding:20px 22px}
+  nav .links{gap:20px}
+  .hero{min-height:86vh;min-height:86svh}
+  .hero .copy{padding:0 22px 48px}
+  .gallery{padding:64px 20px}
+  .grid{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:200px;gap:10px}
+  .t-paris{grid-column:1/3;grid-row:auto}
+  .t-london{grid-column:1;grid-row:span 2}
+  .t-ucla,.t-japan{grid-column:2;grid-row:auto}
+  .story{padding:64px 22px;gap:32px}
+  .story .pics img{width:calc(100vw - 44px);height:auto;aspect-ratio:4/3}
+  .story .lead{font-size:24px}
 }
-.lb {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 56px 16px 24px;
-  background: rgba(14, 24, 40, .94);
-  touch-action: pan-y;
-}
-.lb.open {
-  display: flex;
-}
-.lb img {
-  max-width: min(1100px, 100%);
-  max-height: calc(100vh - 150px);
-  object-fit: contain;
-  border-radius: 4px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
-  user-select: none;
-  -webkit-user-drag: none;
-}
-.lb .lbcap {
-  margin-top: 16px;
-  text-align: center;
-  color: #f3ead6;
-  font-family: 'Cormorant Garamond';
-  font-size: 20px;
-  font-weight: 600;
-}
-.lb .lbcap small {
-  display: block;
-  margin-top: 6px;
-  font-family: 'Jost';
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: #d9bf7f;
-}
-.lb button {
-  position: absolute;
-  padding: 12px;
-  background: none;
-  border: 0;
-  color: #f3ead6;
-  font-family: 'Jost';
-  line-height: 1;
-  cursor: pointer;
-}
-.lb button:hover {
-  opacity: 1;
-  color: #d9bf7f;
-}
-.lb .lbx {
-  top: 10px;
-  right: 12px;
-  font-size: 34px;
-}
-.lb .lbp,
-.lb .lbn {
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 44px;
-  opacity: .8;
-}
-.lb .lbp { left: 6px; }
-.lb .lbn { right: 6px; }
-@media (max-width: 600px) {
-  /* Phones: swipe instead of arrows */
-  .lb .lbp,
-  .lb .lbn { display: none; }
-  .lb img { max-height: calc(100vh - 170px); }
-}
-@media(max-width:900px){.gstory{grid-template-columns:repeat(2,1fr);gap:24px 18px}}
-@media(max-width:520px){.gstory{grid-template-columns:1fr;max-width:320px;margin:46px auto 0}}
-/* RSVP (ivory) */
-.rsvpsec{background:#fff;text-align:center}
-.rsvpsec p{color:#5a5a5a;margin-top:10px;font-size:15.5px}
-.rform{max-width:560px;margin:38px auto 0;text-align:left}
-.rrow{margin-bottom:18px}
-.rlab{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-ink);margin-bottom:8px;font-weight:500}
-.rlab .opt{color:#b3a98f;font-size:11px;letter-spacing:.06em}
-.rin,.rta{width:100%;padding:12px 14px;border:1px solid #ddd3bf;border-radius:4px;font-family:'Jost',sans-serif;font-size:15px;color:var(--ink);background:#fff;transition:.15s}
-.rin:focus,.rta:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(63,120,191,.15)}
-.rta{min-height:92px;resize:vertical}
-.rtwo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.attend{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.attend label{display:flex;align-items:center;justify-content:center;padding:14px;border:1px solid #ddd3bf;border-radius:5px;cursor:pointer;font-size:14.5px;color:var(--blue-ink);background:#fff;transition:.15s}
-.attend label:hover{border-color:var(--gold)}
-.attend label:has(input:checked){background:var(--blue);color:#fff;border-color:var(--blue)}
-.attend input{position:absolute;opacity:0;width:0;height:0}
-.rform button.btn{border:none;cursor:pointer}
-.gf{margin-bottom:12px}
-.gf label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a7a55;margin-bottom:5px}
-.gf label .you{color:var(--gold-deep);text-transform:none;letter-spacing:0;font-style:italic}
-@media(max-width:600px){.rtwo,.attend{grid-template-columns:1fr}}
-
-/* BEFORE YOU ARRIVE */
-.faq{background:#fff;text-align:center}
-.faqsub{font-family:'Cormorant Garamond';font-style:italic;font-size:20px;color:#6a6a6a;margin-top:10px}
-.faqgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:40px;text-align:left}
-.faqitem{background:var(--paper);border:1px solid #ece3d2;border-radius:6px;padding:26px 26px}
-.faqitem .ic{font-family:'Cormorant Garamond';font-size:24px;color:var(--gold);line-height:1}
-.faqitem h3{font-family:'Cormorant Garamond';font-weight:600;font-size:22px;color:var(--blue-ink);margin:6px 0 8px}
-.faqitem p{font-size:14.5px;color:#5a5a5a;line-height:1.7}
-.faqaccess{margin-top:30px;color:#8a7a55;font-size:13px;font-style:italic}
-
-/* FOOTER */
-.foot{background:var(--blue-ink);color:#cfe0f4;text-align:center;padding:46px 20px}
-.foot .m{font-family:'Cormorant Garamond';font-weight:700;letter-spacing:.24em;color:var(--gold);font-size:26px}
-.foot .fl{margin-top:16px;display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
-.foot .fl a{color:#cfe0f4;text-decoration:none;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
-.foot .fl a:hover{color:var(--gold)}
-.foot .cp{margin-top:20px;font-size:11px;letter-spacing:.12em;color:#7f9bc0}
-
-@media(max-width:760px){
-  .story{grid-template-columns:1fr}
-  .cards{grid-template-columns:1fr}
-  .tgrid{grid-template-columns:1fr}
-  .grid{grid-template-columns:repeat(2,1fr)}
-  .nav .links{gap:18px}
-}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tile img{transition:none}}
 </style>
 </head>
 <body>
 
-<nav class="nav">
-  <div class="mono">A &nbsp;&amp;&nbsp; S</div>
-  <div class="links">
-    <a class="on" href="#top">Home</a>
-    <a href="#schedule">Schedule</a>
-    <a href="#travel">Travel</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#rsvp">RSVP</a>
-  </div>
-</nav>
-
-<!-- HERO -->
 <header class="hero" id="top">
-  <svg class="corner tl flsvg" viewBox="0 0 150 150"><path d="M6 60 C30 56 44 40 50 14 M6 60 C26 64 40 60 52 50 M6 60 C24 78 22 96 14 112 M30 30 C40 36 42 46 40 56 M70 18 C76 28 74 40 66 46"/><circle cx="50" cy="14" r="4" fill="#f0d486" stroke="none"/><circle cx="14" cy="112" r="3.4" fill="#f0d486" stroke="none"/><circle cx="40" cy="56" r="3" fill="#cfe0f4" stroke="none"/><circle cx="66" cy="46" r="3" fill="#cfe0f4" stroke="none"/></svg>
-  <svg class="corner br flsvg" viewBox="0 0 150 150"><path d="M6 60 C30 56 44 40 50 14 M6 60 C26 64 40 60 52 50 M6 60 C24 78 22 96 14 112 M30 30 C40 36 42 46 40 56 M70 18 C76 28 74 40 66 46"/><circle cx="50" cy="14" r="4" fill="#f0d486" stroke="none"/><circle cx="14" cy="112" r="3.4" fill="#f0d486" stroke="none"/><circle cx="40" cy="56" r="3" fill="#cfe0f4" stroke="none"/></svg>
-  <div class="kicker">We're Engaged</div>
-  <div class="names serif">Anjuli <span class="amp">&amp;</span> Sanjay</div>
-  <div class="sub">together with their families</div>
-  <div class="rulec"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-  <div class="count" id="count">
-    <div><b id="d">—</b><span>Days</span></div>
-    <div><b id="h">—</b><span>Hrs</span></div>
-    <div><b id="m">—</b><span>Min</span></div>
-    <div><b id="s">—</b><span>Sec</span></div>
+  <img src="https://images.zola.com/f4ea90ba-7d29-4e3f-81fa-47414ac8d57f?w=2000" alt="Sanjay proposing to Anjuli in Napa">
+  <div class="shade" aria-hidden="true"></div>
+  <nav aria-label="Main">
+    <div class="mono">A &amp; S</div>
+    <div class="links">
+      <a href="#gallery">Gallery</a>
+      <a href="#story">Our Story</a>
+    </div>
+  </nav>
+  <div class="copy">
+    <p class="eyebrow">We’re engaged</p>
+    <h1>Anjuli <span>&amp;</span> Sanjay</h1>
+    <p class="sub">Our story so far. Wedding details coming soon.</p>
   </div>
-  <a class="btn" href="#rsvp">RSVP</a>
 </header>
 
-<!-- STRIP -->
-<div class="strip">
-  <div class="d serif">Saturday, December 19, 2026</div>
-  <div class="l">The Ranch at Silver Creek &nbsp;·&nbsp; San Jose, California</div>
-</div>
-
-<!-- STORY -->
-<section class="story" id="story">
-  <div>
-    <div class="eyebrow">Our Story</div>
-    <h2 class="h2">The road to yes</h2>
-    <div class="rulel"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-    <p>From UCLA to Peru to London to a quiet evening in Napa, our story kept leading right where it was meant to. In Napa, the answer was an easy yes.</p>
-    <p style="margin-top:14px">Now we&#39;re so excited to gather the people we love, raise a glass, and celebrate the next chapter together.</p>
-  </div>
-  <div class="pic"><img src="https://images.zola.com/08cae493-b3ad-4acd-8d41-bee5b42aaddc?w=1100" alt="Anjuli and Sanjay"></div>
-</section>
-
-<!-- SCHEDULE -->
-<section class="sched" id="schedule">
-  <svg class="corner tr flsvg" viewBox="0 0 150 150" style="opacity:.5"><path d="M6 60 C30 56 44 40 50 14 M6 60 C26 64 40 60 52 50 M6 60 C24 78 22 96 14 112 M30 30 C40 36 42 46 40 56"/><circle cx="50" cy="14" r="3.4" fill="#f0d486" stroke="none"/></svg>
-  <div class="wrap">
-    <div class="eyebrow">The Celebration</div>
-    <h2 class="h2">Engagement Party</h2>
-    <div class="rulec"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-    <div class="cards">
-      <div class="card"><div class="ic">✦</div><h3>When</h3><p>Saturday, December 19, 2026<br><br>Engagement celebration: 4:30-9:00 PM</p></div>
-      <div class="card"><div class="ic">✦</div><h3>Where</h3><p>The Ranch at Silver Creek<br>by Wedgewood Weddings<br>4601 Hill Top View Ln<br>San Jose, CA 95138</p></div>
-      <div class="card"><div class="ic">✦</div><h3>Attire</h3><p>Semi-formal evening wear<br>Indian or Western attire welcome</p></div>
+<main>
+  <section class="gallery" id="gallery">
+    <div class="ghead">
+      <div>
+        <p class="eyebrow">In photos</p>
+        <h2>Moments along the way</h2>
+      </div>
+      <p>From UCLA to Napa</p>
     </div>
-    <p style="max-width:660px;margin:36px auto 0;color:#e4edf8;font-size:15.5px;line-height:1.8">Come celebrate our engagement with us — an evening of delicious food, mehendi, music, and time with the people we love. Thank you for being part of our lives.</p>
-    <a class="btn ghost" href="https://maps.google.com/?q=The+Ranch+at+Silver+Creek+San+Jose" target="_blank" style="margin-top:36px">Map &amp; Directions</a>
-  </div>
-</section>
-
-<!-- TRAVEL -->
-<section class="travel" id="travel">
-  <div class="wrap">
-    <div class="eyebrow">For Out-of-Town Guests</div>
-    <h2 class="h2">Travel &amp; Stay</h2>
-    <div class="rulec"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-    <p class="tintro">We've reserved a discounted room block at the Residence Inn, about a 15-minute drive from the venue. Please book by <strong>Tuesday, November 17, 2026</strong> to receive the group rate.</p>
-    <div class="tgrid" style="grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto">
-      <div class="tbox"><div class="tag">Hotel Block</div><h3>Residence Inn by Marriott — San Jose South</h3><p>6111 San Ignacio Avenue<br>San Jose, CA 95119<br>408-226-7676</p><a class="tlink" href="https://www.marriott.com/event-reservations/reservation-link.mi?id=1780437821344&amp;key=GRP&amp;app=resvlink" target="_blank" rel="noopener">Book Room Block →</a></div>
+    <div class="grid">
+      <figure class="tile t-paris"><img src="https://images.zola.com/5e06416f-aa46-4217-9711-1afaaeb1cb6d?w=1400" alt="Anjuli and Sanjay in Paris" loading="lazy"><figcaption>Paris</figcaption></figure>
+      <figure class="tile t-london"><img src="https://images.zola.com/08cae493-b3ad-4acd-8d41-bee5b42aaddc?w=900" alt="Anjuli and Sanjay at Tower Bridge, London" loading="lazy"><figcaption>London</figcaption></figure>
+      <figure class="tile t-ucla"><img src="img/gal_peru.jpg" alt="Anjuli and Sanjay in Peru" loading="lazy" style="object-position:50% 60%"><figcaption>Peru</figcaption></figure>
+      <figure class="tile t-japan"><img src="img/gal_japan.jpg" alt="Anjuli and Sanjay in Japan" loading="lazy"><figcaption>Japan</figcaption></figure>
     </div>
-    <p class="tnote">Prefer to arrange your own stay? You're welcome to book any nearby hotel or an Airbnb — this block is simply here for convenience. The Residence Inn is ~15 minutes from The Ranch at Silver Creek, and San José International (SJC) is roughly 20 minutes away.</p>
-  </div>
-</section>
+  </section>
 
-<!-- BEFORE YOU ARRIVE -->
-<section class="faq" id="faq">
-  <div class="wrap">
-    <h2 class="h2">Before You Arrive</h2>
-    <p class="faqsub">A few helpful notes</p>
-    <div class="rulec"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-    <div class="faqgrid">
-      <div class="faqitem"><div class="ic">✦</div><h3>Guest Count</h3><p>Due to limited venue capacity, we&#39;re only able to accommodate the guests included with each household&#39;s invitation.</p></div>
-      <div class="faqitem"><div class="ic">✦</div><h3>Parking</h3><p>Complimentary parking is available at the venue.</p></div>
-      <div class="faqitem"><div class="ic">✦</div><h3>Food &amp; Drink</h3><p>Appetizers, dinner, desserts, and non-alcoholic options will be served.</p></div>
-      <div class="faqitem"><div class="ic">✦</div><h3>Mehendi</h3><p>Mehendi will be available beginning at 4:30 PM.</p></div>
-      <div class="faqitem"><div class="ic">✦</div><h3>Gifts</h3><p>No gifts, please — your presence and blessings are enough.</p></div>
+  <section class="story" id="story">
+    <div class="pics">
+      <img src="https://images.zola.com/566c03b9-84dc-4dc4-890e-a11afeab319f?w=900" alt="Anjuli and Sanjay at UCLA graduation" loading="lazy">
     </div>
-    <p class="faqaccess">Please let us know in your RSVP if you need any accessibility accommodations.</p>
-  </div>
-</section>
-
-<!-- GALLERY -->
-<section class="gallery" id="gallery">
-  <div class="wrap">
-    <div class="eyebrow">In Photos</div>
-    <h2 class="h2">Our story in five moments</h2>
-    <div class="rulec"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-    <div class="gstory">
-      <div class="gitem"><div class="gframe"><img src="https://images.zola.com/566c03b9-84dc-4dc4-890e-a11afeab319f?w=800" alt=""></div><div class="gnum">01</div><div class="gcap">The beginning</div><div class="gloc">UCLA</div></div>
-      <div class="gitem"><div class="gframe"><img src="img/gal_peru.jpg" alt=""></div><div class="gnum">02</div><div class="gcap">The adventures</div><div class="gloc">Peru</div></div>
-      <div class="gitem"><div class="gframe"><img src="img/gal_japan.jpg" alt=""></div><div class="gnum">03</div><div class="gcap">A favorite chapter</div><div class="gloc">Japan</div></div>
-      <div class="gitem"><div class="gframe"><img src="https://images.zola.com/5e06416f-aa46-4217-9711-1afaaeb1cb6d?w=800" alt=""></div><div class="gnum">04</div><div class="gcap">The city we&#39;ll always remember</div><div class="gloc">Paris</div></div>
-      <div class="gitem"><div class="gframe"><img src="https://images.zola.com/f4ea90ba-7d29-4e3f-81fa-47414ac8d57f?w=800" alt=""></div><div class="gnum">05</div><div class="gcap">The engagement</div><div class="gloc">Napa</div></div>
+    <div class="text">
+      <p class="eyebrow">Our story</p>
+      <p class="lead">From UCLA to Peru to London to a quiet evening in Napa. The answer was an easy yes.</p>
+      <p class="note">Thank you for all the love along the way. This page will be updated with wedding details soon.</p>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<!-- RSVP -->
-<section class="rsvpsec" id="rsvp">
-  <div class="wrap">
-    <div class="eyebrow">Join Us</div>
-    <h2 class="h2">Will you be there?</h2>
-    <div class="rulec"><span class="ln"></span><span class="dot"></span><span class="ln"></span></div>
-    <p id="rsvpIntro" style="max-width:560px;margin:10px auto 0">Space at the venue is limited. We will follow up by text to confirm whether we can accommodate your party.</p>
-    <div id="updateNote" style="display:none;max-width:560px;margin:0 auto">
-      <div class="serif" style="font-weight:600;font-size:24px;color:var(--blue-ink)">Update your RSVP</div>
-      <p style="color:#5a5a5a;margin-top:6px;font-size:14.5px">Please use the same email address so we can match it to your earlier response.</p>
-    </div>
-
-    <form id="rsvpForm" class="rform" action="https://script.google.com/macros/s/AKfycbxRTWejzDrfFiflMYv-IYAOjgAR0E8bFjJCwUF82ChMo1_KXmmQLxIokzKA-y-g5UZb/exec" method="POST">
-      <input type="hidden" name="_subject" value="New Engagement RSVP">
-      <input type="hidden" name="submission_type" value="rsvp">
-      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-
-      <div class="rrow">
-        <label class="rlab" for="f_name">Your name</label>
-        <input class="rin" id="f_name" type="text" name="name" required placeholder="First &amp; last name">
-      </div>
-
-      <div class="rrow">
-        <label class="rlab">Will you attend?</label>
-        <div class="attend">
-          <label><input type="radio" name="attending" value="Yes" required>Yes</label>
-          <label><input type="radio" name="attending" value="No">No</label>
-        </div>
-      </div>
-
-      <div id="acceptFields" style="display:none">
-        <div class="rrow">
-          <label class="rlab" for="f_party">How many guests will attend in total, including you?</label>
-          <select class="rin" id="f_party" name="party_size">
-            <option value="" selected disabled>Select one</option>
-            <option value="1">Just me (1 guest)</option>
-            <option value="2">2 guests</option>
-            <option value="3">3 guests</option>
-            <option value="4">4 guests</option>
-            <option value="5">5 guests</option>
-            <option value="6">6 guests</option>
-            <option value="I have a guest-count question">I have a guest-count question</option>
-          </select>
-          <p style="font-size:12px;color:#8a7a55;margin:6px 0 0">Count yourself plus everyone included on your household&#39;s invitation who will attend.</p>
-        </div>
-        <p id="gcNote" style="display:none;font-size:13.5px;color:#8a7a55;line-height:1.6;margin:2px 0 0">Because space is limited, larger or uncertain parties are confirmed individually. Please tell us who you&#39;re hoping to include below and we&#39;ll get back to you.</p>
-      </div>
-
-      <div class="rrow" id="namesRow" style="display:none">
-        <label class="rlab" id="namesLabel">Who&#39;s attending?</label>
-        <div id="guestFields"></div>
-        <input class="rin" id="f_guests" type="text" placeholder="e.g. Jane Doe, John Doe" style="display:none">
-        <p id="namesHelp" style="font-size:12px;color:#8a7a55;margin:6px 0 0">Please list each person attending so we can plan food and seating.</p>
-      </div>
-      <input type="hidden" name="guest_names" id="guestNamesHidden">
-
-      <div class="rrow" id="dietRow" style="display:none">
-        <label class="rlab" for="f_diet">Food allergies or dietary preferences <span class="opt">(optional)</span></label>
-        <input class="rin" id="f_diet" type="text" name="dietary" placeholder="Vegetarian, nut allergy, etc.">
-      </div>
-
-      <div id="rsvpRest">
-        <div class="rtwo">
-          <div class="rrow">
-            <label class="rlab" for="f_email">Email</label>
-            <input class="rin" id="f_email" type="email" name="email" required placeholder="you@email.com">
-          </div>
-          <div class="rrow">
-            <label class="rlab" for="f_phone">Phone</label>
-            <input class="rin" id="f_phone" type="tel" name="phone" required placeholder="Best number to reach you">
-          </div>
-        </div>
-
-        <div class="rrow">
-          <label class="rlab" for="f_addr">Mailing address</label>
-          <input class="rin" id="f_addr" type="text" name="mailing_address" required placeholder="Street, city, state, ZIP">
-        </div>
-
-        <div class="rrow">
-          <label class="rlab" for="f_note">A note or question <span class="opt">(optional)</span></label>
-          <textarea class="rta" id="f_note" name="note" placeholder="Anything you'd like us to know"></textarea>
-        </div>
-
-        <div style="text-align:center;margin-top:26px">
-          <button type="submit" class="btn blue">Send RSVP</button>
-        </div>
-        <p id="rsvpErr" style="display:none;color:#b23b3b;margin-top:16px;font-size:14px;text-align:center">Something went wrong — please try again.</p>
-      </div>
-    </form>
-
-    <p id="askLink" style="display:none;text-align:center;margin-top:30px;font-size:16px;color:#5a5a5a">Have a question? <a id="askLinkBtn" href="#question" style="color:var(--blue);font-weight:500;border-bottom:1.5px solid var(--gold);text-decoration:none;cursor:pointer;padding-bottom:2px">Send us a note</a></p>
-
-    <div id="rsvpDone" style="display:none;max-width:560px;margin:0 auto;text-align:center">
-      <div class="serif" style="font-weight:600;font-size:32px;color:var(--blue-ink)">Thank you!</div>
-      <p style="color:#5a5a5a;margin-top:8px">We received your RSVP. Need to make a change? Update your RSVP using the same email address.</p>
-      <div class="doneBtns">
-        <button type="button" id="btnUpdate" class="btn blue">Update RSVP</button>
-        <button type="button" id="btnAsk" class="btn line">Ask a Question</button>
-      </div>
-    </div>
-
-    <div id="questionWrap" style="display:none;margin-top:40px">
-      <h3 id="qHeading" class="serif" style="font-weight:600;font-size:26px;color:var(--blue-ink);text-align:center">Have a question?</h3>
-      <p id="qSub" style="color:#5a5a5a;margin:6px 0 0;font-size:15px;text-align:center">Send us a note and we&#39;ll get back to you.</p>
-      <form id="questionForm" class="rform" action="https://script.google.com/macros/s/AKfycbxRTWejzDrfFiflMYv-IYAOjgAR0E8bFjJCwUF82ChMo1_KXmmQLxIokzKA-y-g5UZb/exec" method="POST">
-        <input type="hidden" name="_subject" value="New Question">
-        <input type="hidden" name="submission_type" value="question">
-        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-        <div class="rrow">
-          <label class="rlab" for="q_name">Your name</label>
-          <input class="rin" id="q_name" type="text" name="name" required placeholder="First &amp; last name">
-        </div>
-        <div class="rrow">
-          <label class="rlab" for="q_phone">Phone</label>
-          <input class="rin" id="q_phone" type="tel" name="phone" required placeholder="Best number to reach you">
-        </div>
-        <div class="rrow">
-          <label class="rlab" for="q_text">Question</label>
-          <textarea class="rta" id="q_text" name="question" required placeholder="What would you like to ask?"></textarea>
-        </div>
-        <div style="text-align:center;margin-top:26px">
-          <button type="submit" class="btn blue">Send Question</button>
-        </div>
-        <p id="qErr" style="display:none;color:#b23b3b;margin-top:16px;font-size:14px;text-align:center">Something went wrong — please try again.</p>
-      </form>
-      <div id="qThanks" style="display:none;text-align:center;margin-top:8px">
-        <div class="serif" style="font-weight:600;font-size:26px;color:var(--blue-ink)">Thank you!</div>
-        <p style="color:#5a5a5a;margin-top:8px">We got your note — we&#39;ll get back to you soon.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="foot">
-  <div class="m serif">A &nbsp;&amp;&nbsp; S</div>
-  <div class="fl"><a href="#top">Home</a><a href="#schedule">Schedule</a><a href="#travel">Travel</a><a href="#gallery">Gallery</a><a href="#rsvp">RSVP</a></div>
-  <div class="cp">Anjuli &amp; Sanjay · December 19, 2026 · San Jose, California</div>
+<footer>
+  <div class="mono">A &amp; S</div>
+  <p>Anjuli &amp; Sanjay</p>
 </footer>
 
-<script>
-const target=new Date('2026-12-19T16:30:00-08:00').getTime();
-function tick(){
-  const gap=Math.max(0,target-Date.now());
-  const d=Math.floor(gap/86400000),h=Math.floor(gap/3600000)%24,m=Math.floor(gap/60000)%60,s=Math.floor(gap/1000)%60;
-  const p=n=>String(n).padStart(2,'0');
-  document.getElementById('d').textContent=d;
-  document.getElementById('h').textContent=p(h);
-  document.getElementById('m').textContent=p(m);
-  document.getElementById('s').textContent=p(s);
-}
-tick();setInterval(tick,1000);
-
-(function(){
-  var form=document.getElementById('rsvpForm'); if(!form) return;
-  var acc=document.getElementById('acceptFields');
-  var intro=document.getElementById('rsvpIntro');
-  var upNote=document.getElementById('updateNote');
-  var done=document.getElementById('rsvpDone');
-  var originalDoneText=done.querySelector('p').textContent;
-  var pendingDoneText='Thank you for your response! We’ll follow up by text about availability for your party. Please wait for our confirmation before making travel arrangements.';
-  var hadPreviousResponse=false, pendingResponse=false;
-  try{
-    hadPreviousResponse=localStorage.getItem('as_rsvped')==='1';
-    pendingResponse=localStorage.getItem('as_rsvp_pending')==='1';
-  }catch(e){}
-  var qWrap=document.getElementById('questionWrap');
-  var askLink=document.getElementById('askLink');
-  function setReq(id,on){var e=document.getElementById(id);if(e){if(on)e.setAttribute('required','required');else e.removeAttribute('required');}}
-  function openQ(mode){
-    var h=document.getElementById('qHeading'),sub=document.getElementById('qSub');
-    if(mode==='gc'){h.textContent='Guest-count question';sub.textContent="Please tell us who you're hoping to include, and we'll get back to you.";}
-    else{h.textContent='Have a question?';sub.textContent="Send us a note and we'll get back to you.";}
-    qWrap.style.display='block';
-  }
-  var guestFields=document.getElementById('guestFields');
-  var fGuests=document.getElementById('f_guests');
-  function buildGuestFields(n){
-    var prev=[];
-    Array.prototype.forEach.call(guestFields.querySelectorAll('input'),function(i){prev.push(i.value);});
-    if(guestFields.querySelectorAll('input').length===n){return;} // count unchanged, keep values
-    guestFields.innerHTML='';
-    for(var i=0;i<n;i++){
-      var row=document.createElement('div');row.className='gf';
-      var lab=document.createElement('label');lab.textContent='Guest '+(i+1);
-      if(i===0){var you=document.createElement('span');you.className='you';you.textContent=' — that’s you';lab.appendChild(you);}
-      var inp=document.createElement('input');
-      inp.className='rin';inp.type='text';inp.placeholder='First & last name';
-      if(prev[i])inp.value=prev[i];
-      if(i===0)inp.setAttribute('required','required');
-      row.appendChild(lab);row.appendChild(inp);guestFields.appendChild(row);
-    }
-  }
-  function applyState(){
-    var v=form.querySelector('input[name=attending]:checked');
-    var yes=(v&&v.value==='Yes'); var no=(v&&v.value==='No');
-    acc.style.display=yes?'block':'none';
-    var pe=document.getElementById('f_party');
-    var isQ=yes&&!!pe&&pe.value==='I have a guest-count question';
-    var num=(yes&&!!pe&&!!pe.value&&!isQ)?parseInt(pe.value,10):0;
-    var numSel=num>0;
-    var showNames=(numSel||no);
-    document.getElementById('namesRow').style.display=showNames?'block':'none';
-    document.getElementById('dietRow').style.display=numSel?'block':'none';
-    document.getElementById('gcNote').style.display=isQ?'block':'none';
-    document.getElementById('rsvpRest').style.display=isQ?'none':'block';
-    var nl=document.getElementById('namesLabel'), nh=document.getElementById('namesHelp');
-    if(numSel){
-      guestFields.style.display='block';fGuests.style.display='none';fGuests.removeAttribute('required');
-      buildGuestFields(num);
-      nl.textContent='Who’s attending?';
-      nh.textContent=num>1?'Add a first and last name for each guest, including yourself.':'Add your first and last name.';
-    } else {
-      guestFields.style.display='none';guestFields.innerHTML='';
-      fGuests.style.display=no?'block':'none';
-      if(no){nl.textContent='Names of everyone in your household';nh.textContent='List everyone in your household, separated by commas, so we can send your wedding invitation.';}
-      setReq('f_guests',no);
-    }
-    setReq('f_name',!isQ);setReq('f_email',!isQ);setReq('f_phone',!isQ);setReq('f_addr',!isQ);
-    setReq('f_party',yes&&!isQ);
-    if(isQ){openQ('gc');}
-  }
-  function stateFresh(){intro.style.display='';upNote.style.display='none';done.style.display='none';qWrap.style.display='none';form.style.display='';askLink.style.display='block';}
-  function stateDone(){done.querySelector('p').textContent=pendingResponse?pendingDoneText:originalDoneText;intro.style.display='none';upNote.style.display='none';form.style.display='none';qWrap.style.display='none';done.style.display='block';askLink.style.display='none';}
-  function stateEdit(){intro.style.display='none';done.style.display='none';qWrap.style.display='none';upNote.style.display='block';form.style.display='';askLink.style.display='block';applyState();}
-  Array.prototype.forEach.call(form.querySelectorAll('input[name=attending]'),function(r){r.addEventListener('change',applyState);});
-  var pe0=document.getElementById('f_party'); if(pe0)pe0.addEventListener('change',applyState);
-  document.getElementById('btnUpdate').addEventListener('click',function(){stateEdit();form.scrollIntoView({behavior:'smooth',block:'center'});});
-  document.getElementById('btnAsk').addEventListener('click',function(){openQ('ask');qWrap.scrollIntoView({behavior:'smooth',block:'center'});});
-  document.getElementById('askLinkBtn').addEventListener('click',function(e){e.preventDefault();openQ('ask');qWrap.scrollIntoView({behavior:'smooth',block:'center'});});
-  try{if(localStorage.getItem('as_rsvped')==='1'){stateDone();}else{stateFresh();}}catch(e){stateFresh();}
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var hid=document.getElementById('guestNamesHidden');
-    if(guestFields.style.display!=='none'&&guestFields.querySelectorAll('input').length){
-      var names=[];
-      Array.prototype.forEach.call(guestFields.querySelectorAll('input'),function(i){if(i.value.trim())names.push(i.value.trim());});
-      hid.value=names.join(', ');
-    } else if(fGuests.style.display!=='none'){
-      hid.value=fGuests.value.trim();
-    } else { hid.value=''; }
-    var btn=form.querySelector('button[type=submit]'),err=document.getElementById('rsvpErr');
-    err.style.display='none';btn.disabled=true;btn.textContent='Sending…';
-    fetch(form.action,{method:'POST',body:new FormData(form),mode:'no-cors'})
-      .then(function(){
-        var attending=form.querySelector('input[name=attending]:checked');
-        pendingResponse=!!attending&&attending.value==='Yes'&&(!hadPreviousResponse||pendingResponse);
-        hadPreviousResponse=true;
-        try{localStorage.setItem('as_rsvped','1');localStorage.setItem('as_rsvp_pending',pendingResponse?'1':'0');}catch(e){}
-        btn.disabled=false;btn.textContent='Send RSVP';stateDone();done.scrollIntoView({behavior:'smooth',block:'center'});})
-      .catch(function(){err.style.display='block';btn.disabled=false;btn.textContent='Send RSVP';});
-  });
-})();
-
-(function(){
-  var form=document.getElementById('questionForm'); if(!form) return;
-  var thanks=document.getElementById('qThanks');
-  form.addEventListener('submit',function(e){
-    e.preventDefault();
-    var btn=form.querySelector('button[type=submit]'),err=document.getElementById('qErr');
-    err.style.display='none';btn.disabled=true;btn.textContent='Sending…';
-    fetch(form.action,{method:'POST',body:new FormData(form),mode:'no-cors'})
-      .then(function(){form.style.display='none';thanks.style.display='block';thanks.scrollIntoView({behavior:'smooth',block:'center'});})
-      .catch(function(){err.style.display='block';btn.disabled=false;btn.textContent='Send Question';});
-  });
-})();
-</script>
-<!-- Gallery photo viewer (lightbox) -->
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
-  <button class="lbx" id="lbx" aria-label="Close">&times;</button>
-  <button class="lbp" id="lbp" aria-label="Previous photo">&#8249;</button>
-  <img id="lbimg" alt="">
-  <div class="lbcap" id="lbcap"></div>
-  <button class="lbn" id="lbn" aria-label="Next photo">&#8250;</button>
-</div>
-<script>
-(function () {
-  var items = [].slice.call(document.querySelectorAll('.gstory .gitem'));
-  var lb = document.getElementById('lb');
-  var img = document.getElementById('lbimg');
-  var cap = document.getElementById('lbcap');
-  var current = 0;
-  var startX = null, startY = null;
-
-  // Zola-hosted photos: ask for a larger version when expanded
-  function bigSrc(src) {
-    return src.indexOf('images.zola.com') > -1 ? src.replace(/w=\d+/, 'w=1800') : src;
-  }
-
-  function show(n) {
-    current = (n + items.length) % items.length; // wrap around
-    var item = items[current];
-    img.src = bigSrc(item.querySelector('img').src);
-    cap.innerHTML = item.querySelector('.gcap').innerHTML +
-      '<small>' + item.querySelector('.gloc').innerHTML + '</small>';
-  }
-
-  function open(n) {
-    show(n);
-    lb.classList.add('open');
-    document.body.style.overflow = 'hidden'; // stop page scrolling behind
-  }
-
-  function close() {
-    lb.classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  // Open when a photo is clicked/tapped
-  items.forEach(function (item, n) {
-    item.querySelector('.gframe').addEventListener('click', function () { open(n); });
-  });
-
-  // Buttons
-  document.getElementById('lbx').onclick = close;
-  document.getElementById('lbp').onclick = function (e) { e.stopPropagation(); show(current - 1); };
-  document.getElementById('lbn').onclick = function (e) { e.stopPropagation(); show(current + 1); };
-
-  // Click the dark background to close
-  lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
-
-  // Keyboard: Esc closes, arrows move
-  document.addEventListener('keydown', function (e) {
-    if (!lb.classList.contains('open')) return;
-    if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowLeft') show(current - 1);
-    else if (e.key === 'ArrowRight') show(current + 1);
-  });
-
-  // Phone: swipe left/right to move, swipe down to close
-  lb.addEventListener('touchstart', function (e) {
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-  }, { passive: true });
-  lb.addEventListener('touchend', function (e) {
-    if (startX === null) return;
-    var dx = e.changedTouches[0].clientX - startX;
-    var dy = e.changedTouches[0].clientY - startY;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? current + 1 : current - 1);
-    else if (dy > 90) close();
-    startX = null;
-  });
-})();
-</script>
 </body>
 </html>
