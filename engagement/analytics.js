@@ -58,6 +58,7 @@
   try{const u=new URL(input,location.href);if(permitted()&&state.via&&u.origin===location.origin&&u.pathname.startsWith('/engagement/'))u.searchParams.set('via',state.via);return u.href}catch{return input}
  }
  window.GalleryAnalytics={record,shareLink};
+ document.addEventListener('click',e=>{const a=e.target?.closest?.('a[href]');if(!a||!permitted())return;try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&u.pathname.startsWith('/engagement/')&&u.pathname!==location.pathname)a.href=shareLink(u.href)}catch{}},true);
  // Only explicit attached-download clicks receive a correlation token. No query on playback or image src.
  document.addEventListener('click',e=>{
   const a=e.target?.closest?.('a[href]');if(!a||!permitted())return;
@@ -120,7 +121,9 @@
  const render=()=>{ui.querySelector('span').textContent=preference==='yes'?'Gallery activity is shared privately with the owners. Link attribution is not proof of identity. You can turn it off at any time.':preference==='no'?'Activity tracking is off. You can browse and download normally.':'Optional activity tracking: the owners can see gallery views, links, photo impressions, film interactions and download requests. A shared link may identify its intended recipient, not who actually viewed it. Browse without tracking at any time.';
  ui.querySelector('[data-yes]').style.display=preference==='yes'?'none':'';ui.querySelector('[data-no]').style.display=preference==='no'?'none':'';};
  ui.querySelector('[data-yes]').onclick=()=>{if(typeof crypto.randomUUID!=='function')return;preference='yes';set('consent','yes');start();render();recordPage();scan()};
- ui.querySelector('[data-no]').onclick=()=>{preference='no';set('consent','no');state=null;queue=[];set('attribution',null);storage('sessionStorage','session',null);for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()};
+ function stopTracking(persist){preference='no';if(persist)set('consent','no');state=null;queue=[];if(persist)set('attribution',null);storage('sessionStorage','session',null);for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()}
+ ui.querySelector('[data-no]').onclick=()=>stopTracking(true);
+ addEventListener('storage',e=>{if(e.key===prefix+'consent'&&e.newValue!==JSON.stringify('yes'))stopTracking(false)});
  const main=document.querySelector('main');if(main)main.before(ui);else document.body.prepend(ui);
  if(preference==='yes'&&typeof crypto.randomUUID==='function')start();else if(preference==='yes')preference=null;
  render();recordPage();scan();
