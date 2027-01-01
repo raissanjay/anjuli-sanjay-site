@@ -9,16 +9,20 @@
  const uuid=v=>typeof v==='string'&&uuidRE.test(v)?v:null;
  const viaID=v=>typeof v==='string'&&v.length>0&&v.length<=128&&!/[\x00-\x1f\x7f]/.test(v)?v:null;
  const fresh=()=>crypto.randomUUID();
+ const OUTBOX='outbox';
  const storage=(kind,key,value)=>{try{let s=window[kind];if(value===undefined)return JSON.parse(s.getItem(prefix+key));if(value===null)s.removeItem(prefix+key);else s.setItem(prefix+key,JSON.stringify(value))}catch{}return null};
  const get=(k)=>storage('localStorage',k),set=(k,v)=>storage('localStorage',k,v);
  let preference=get('consent')==='no'||navigator.globalPrivacyControl===true?'no':'yes',state=null,queue=[],busy=false,lastPage='',sent=0,seen=new Set(),pending=new Map(),films=new WeakMap();
  const explicit=()=>viaID(new URL(location.href).searchParams.get('via'));
  function start(){
-  const prev=get('attribution'), valid=prev&&prev.expires>Date.now()&&uuid(prev.browser);
+  const prev=get('attribution')||storage('sessionStorage','attribution'), valid=prev&&prev.expires>Date.now()&&uuid(prev.browser);
   const via=new URL(location.href).searchParams.has('via')?explicit():(valid?viaID(prev.via):null), browser=valid?prev.browser:fresh();
   const old=storage('sessionStorage','session'), session=old&&uuid(old.id)&&old.via===via&&old.browser===browser?old.id:fresh();
-  state={via,browser,session};set('attribution',{via,browser,expires:explicit()||!valid?Date.now()+TTL:prev.expires});
-  storage('sessionStorage','session',{id:session,via,browser});
+  state={via,browser,session};
+  const saved=storage('sessionStorage',OUTBOX);
+  queue=saved&&saved.session===session&&saved.via===via&&saved.browser===browser&&saved.expires>Date.now()&&Array.isArray(saved.events)?saved.events.slice(0,150):[];
+  const attribution={via,browser,expires:explicit()||!valid?Date.now()+TTL:prev.expires};set('attribution',attribution);storage('sessionStorage','attribution',attribution);
+  storage('sessionStorage','session',{id:session,via,browser});persistQueue();
   seen=new Set();lastPage='';sent=0;films=new WeakMap();
  }
  const permitted=()=>preference==='yes'&&!!state;
@@ -34,25 +38,32 @@
    if(u.origin===MEDIA&&m)return {media:m[1],variant:m[2]};
   }catch{}return null;
  }
- function flush(beacon=false){
-  if(!permitted()||!queue.length||busy&&!beacon)return;
-  const batch=queue.splice(0,25), active=state, payload=JSON.stringify({consent:true,via:active.via,browser:active.browser,session:active.session,events:batch});
-  if(beacon&&navigator.sendBeacon?.(endpoint,new Blob([payload],{type:'text/plain'})))return;
+ function persistQueue(){
+  if(!state)return;
+  storage('sessionStorage',OUTBOX,queue.length?{...state,expires:Date.now()+TTL,events:queue.slice(0,150)}:null);
+ }
+ // CORS keepalive fetch, not sendBeacon: Safari can submit a cross-site beacon
+ // with Origin:null. Only an accepted 204 removes events; IDs are idempotent.
+ function flush(){
+  if(!permitted()||!queue.length||busy)return;
+  const batch=queue.slice(0,25),active=state,ids=new Set(batch.map(e=>e.id));
+  const payload=JSON.stringify({consent:true,via:active.via,browser:active.browser,session:active.session,events:batch});
   busy=true;
-  fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain'},body:payload,credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'})
-   .then(r=>{if(r.status>=500&&state===active&&permitted())queue.unshift(...batch)})
-   .catch(()=>{if(state===active&&permitted())queue.unshift(...batch)})
-   .finally(()=>{busy=false;if(queue.length>150)queue=queue.slice(-150)});
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain'},body:payload,mode:'cors',credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'})
+   .then(r=>{if(r.status===204&&state===active&&permitted()){queue=queue.filter(e=>!ids.has(e.id));persistQueue()}})
+   .catch(()=>{})
+   .finally(()=>{busy=false});
  }
  function record(event,details={}){
-  const p=page();if(!permitted()||!p||sent>=1400)return;
-  queue.push({id:fresh(),event,page:p,...details});sent++;
+  const p=page();if(!permitted()||!p||sent>=1400||queue.length>=150)return;
+  queue.push({id:event==='download_click'&&uuid(details.attempt)?details.attempt:fresh(),event,page:p,...details});sent++;
+  persistQueue();
   if(queue.length>=20)flush();
  }
  function recordPage(){
   if(!permitted()||!visible())return;
   const p=page(),key=location.pathname+location.hash;if(!p||lastPage===key)return;
-  if(!lastPage)record('landing');lastPage=key;record('page_view');
+  if(!lastPage)record('landing');lastPage=key;record('page_view');flush();
  }
  function photoDetail(id,variant){return id?{media:id,...(variant?{variant}:{})}:{}}
  function shareLink(input){
@@ -63,10 +74,14 @@
  // Only explicit attached-download clicks receive a correlation token. No query on playback or image src.
  document.addEventListener('click',e=>{
   const a=e.target?.closest?.('a[href]');if(!a||!permitted())return;
-  const u=new URL(a.href,location.href),m=media(u.href);if(!m||u.search!=='?download=1'||!['original','preview','4k','hd'].includes(m.variant))return;
-  const attempt=fresh();record('download_click',{...m,attempt});flush(true);
-  const original=a.getAttribute('href');u.searchParams.set('attempt',attempt);a.href=u.href;
-  setTimeout(()=>{if(a.href===u.href)a.setAttribute('href',original)},0);
+  const u=new URL(a.href,location.href),m=media(u.href);if(!m||u.searchParams.get('download')!=='1'||[...u.searchParams.keys()].some(k=>!['download','attempt','browser','session','page','via'].includes(k))||!['original','preview','4k','hd'].includes(m.variant))return;
+  const attempt=fresh(),p=page();if(!p)return;
+  record('download_click',{...m,attempt});flush();
+  const original=u.origin+u.pathname+'?download=1';u.search='?download=1';u.searchParams.set('attempt',attempt);
+  u.searchParams.set('browser',state.browser);u.searchParams.set('session',state.session);
+  u.searchParams.set('page',p);if(state.via)u.searchParams.set('via',state.via);
+  a.href=u.href;
+  setTimeout(()=>{if(a.href===u.href)a.setAttribute('href',original)},1200);
  },true);
  // Intersection geometry is checked after load, for a full visible second.
  const observed=new WeakSet(), opened=new WeakMap();
@@ -103,7 +118,7 @@
  new MutationObserver(scheduleScan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src','hidden','open','class']});
  addEventListener('hashchange',()=>{recordPage();scheduleScan()});
  addEventListener('scroll',scheduleScan,{passive:true});addEventListener('resize',scheduleScan,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(!visible()){for(const t of pending.values())clearTimeout(t);pending.clear();flush(true)}else{recordPage();scan()}});
+ document.addEventListener('visibilitychange',()=>{if(!visible()){for(const t of pending.values())clearTimeout(t);pending.clear();flush(true)}else{recordPage();scan();flush()}});
  for(const name of ['playing','pause','seeked','timeupdate','ended']){
   document.addEventListener(name,e=>{
    const v=e.target,m=media(v.currentSrc||v.src);if(!permitted()||v.tagName!=='VIDEO'||m?.media!=='engagement-film'||!visible())return;
@@ -122,7 +137,7 @@
  ui.innerHTML='<summary style="cursor:pointer;display:list-item;width:max-content;margin:auto;">Privacy</summary><div style="padding:10px 0 0"><p style="margin:0 0 8px">The gallery owners can see privately reported visits, photo and film interactions, and download requests. Shared links may identify the intended recipient, not the actual viewer. You can turn analytics off at any time.</p><button type="button" style="font:inherit;padding:6px 12px;background:transparent;border:1px solid currentColor;border-radius:4px" data-toggle></button></div>';
  const toggle=ui.querySelector('[data-toggle]');
  const render=()=>{toggle.textContent=preference==='yes'?'Turn off activity tracking':'Turn on activity tracking';};
- function stopTracking(persist){preference='no';if(persist)set('consent','no');state=null;queue=[];if(persist)set('attribution',null);storage('sessionStorage','session',null);for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()}
+ function stopTracking(persist){preference='no';if(persist)set('consent','no');state=null;queue=[];storage('sessionStorage',OUTBOX,null);storage('sessionStorage','attribution',null);if(persist)set('attribution',null);storage('sessionStorage','session',null);for(const a of document.querySelectorAll('a[href]')){try{const u=new URL(a.href,location.href);if(media(u.href)&&u.searchParams.has('attempt')&&u.searchParams.has('browser')){u.search='?download=1';a.href=u.href}}catch{}}for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()}
  function enableTracking(persist){if(typeof crypto.randomUUID!=='function')return;preference='yes';if(persist)set('consent','yes');if(!state){start();recordPage();scan()}render()}
  toggle.onclick=()=>{if(preference==='yes')stopTracking(true);else enableTracking(true)};
  addEventListener('storage',e=>{if(e.key===prefix+'consent'){if(e.newValue===JSON.stringify('yes'))enableTracking(false);else stopTracking(false)}});
