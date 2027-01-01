@@ -1,4 +1,4 @@
-/* Engagement gallery only. Explicit consent, UUID link attribution, no identity claims. */
+/* Engagement gallery only. Default enabled, footer disclosure and opt-out, UUID link attribution. */
 (function(){
  'use strict';
  if(!location.pathname.startsWith('/engagement/'))return;
@@ -10,7 +10,7 @@
  const fresh=()=>crypto.randomUUID();
  const storage=(kind,key,value)=>{try{let s=window[kind];if(value===undefined)return JSON.parse(s.getItem(prefix+key));if(value===null)s.removeItem(prefix+key);else s.setItem(prefix+key,JSON.stringify(value))}catch{}return null};
  const get=(k)=>storage('localStorage',k),set=(k,v)=>storage('localStorage',k,v);
- let preference=get('consent'),state=null,queue=[],busy=false,lastPage='',sent=0,seen=new Set(),pending=new Map(),films=new WeakMap();
+ let preference=get('consent')==='no'||navigator.globalPrivacyControl===true?'no':'yes',state=null,queue=[],busy=false,lastPage='',sent=0,seen=new Set(),pending=new Map(),films=new WeakMap();
  const explicit=()=>uuid(new URL(location.href).searchParams.get('via'));
  function start(){
   const prev=get('attribution'), valid=prev&&prev.expires>Date.now()&&uuid(prev.browser);
@@ -114,18 +114,17 @@
    else if(name==='ended'){record('film_progress',{...detail,milestone:Math.min(100,Math.floor(f.watched/(v.duration||1)*100))});f.playing=false}
   },true);
  }
- // Notice is deliberately kept out of gallery photos and lightboxes.
- const ui=document.createElement('aside');ui.setAttribute('aria-label','Gallery privacy');ui.className='gallery-analytics-notice';
- ui.style.cssText='max-width:740px;margin:16px auto;padding:12px 18px;font:14px/1.5 system-ui,sans-serif;text-align:center;color:inherit;';
- ui.innerHTML='<span></span> <button type="button" class="btn" data-yes>Allow activity tracking</button> <button type="button" class="btn" data-no>Browse without tracking</button>';
- const render=()=>{ui.querySelector('span').textContent=preference==='yes'?'Gallery activity is shared privately with the owners. Link attribution is not proof of identity. You can turn it off at any time.':preference==='no'?'Activity tracking is off. You can browse and download normally.':'Optional activity tracking: the owners can see gallery views, links, photo impressions, film interactions and download requests. A shared link may identify its intended recipient, not who actually viewed it. Browse without tracking at any time.';
- ui.querySelector('[data-yes]').style.display=preference==='yes'?'none':'';ui.querySelector('[data-no]').style.display=preference==='no'?'none':'';};
- ui.querySelector('[data-yes]').onclick=()=>{if(typeof crypto.randomUUID!=='function')return;preference='yes';set('consent','yes');start();render();recordPage();scan()};
+ // A compact footer disclosure replaces the intrusive banner. Tracking is on unless opted out.
+ const ui=document.createElement('details');ui.className='gallery-privacy';ui.setAttribute('aria-label','Gallery privacy');
+ ui.style.cssText='max-width:560px;margin:12px auto 20px;padding:0 16px;font:12px/1.5 system-ui,sans-serif;text-align:center;color:inherit;';
+ ui.innerHTML='<summary style="cursor:pointer;display:list-item;width:max-content;margin:auto;">Privacy</summary><div style="padding:10px 0 0"><p style="margin:0 0 8px">The gallery owners can see privately reported visits, photo and film interactions, and download requests. Shared links may identify the intended recipient, not the actual viewer. You can turn analytics off at any time.</p><button type="button" style="font:inherit;padding:6px 12px;background:transparent;border:1px solid currentColor;border-radius:4px" data-toggle></button></div>';
+ const toggle=ui.querySelector('[data-toggle]');
+ const render=()=>{toggle.textContent=preference==='yes'?'Turn off activity tracking':'Turn on activity tracking';};
  function stopTracking(persist){preference='no';if(persist)set('consent','no');state=null;queue=[];if(persist)set('attribution',null);storage('sessionStorage','session',null);for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()}
- ui.querySelector('[data-no]').onclick=()=>stopTracking(true);
- addEventListener('storage',e=>{if(e.key===prefix+'consent'&&e.newValue!==JSON.stringify('yes'))stopTracking(false)});
- const main=document.querySelector('main');if(main)main.before(ui);else document.body.prepend(ui);
- if(preference==='yes'&&typeof crypto.randomUUID==='function')start();else if(preference==='yes')preference=null;
- render();recordPage();scan();
+ function enableTracking(persist){if(typeof crypto.randomUUID!=='function')return;preference='yes';if(persist)set('consent','yes');if(!state){start();recordPage();scan()}render()}
+ toggle.onclick=()=>{if(preference==='yes')stopTracking(true);else enableTracking(true)};
+ addEventListener('storage',e=>{if(e.key===prefix+'consent'){if(e.newValue===JSON.stringify('yes'))enableTracking(false);else stopTracking(false)}});
+ const footer=document.querySelector('footer');const main=document.querySelector('main');if(footer)footer.after(ui);else if(main)main.after(ui);else document.body.append(ui);
+ if(preference==='yes')enableTracking(false);else render();
  setInterval(()=>flush(),4000);addEventListener('pagehide',()=>flush(true));
 })();
