@@ -68,9 +68,10 @@
   setTimeout(()=>{if(a.href===u.href)a.setAttribute('href',original)},0);
  },true);
  // Intersection geometry is checked after load, for a full visible second.
- const observed=new WeakSet();
+ const observed=new WeakSet(), opened=new WeakMap();
  function qualifies(img){
   if(!permitted()||!visible()||!img.complete||!img.naturalWidth||img.hidden||!img.isConnected)return false;
+  const ownerDialog=img.closest('dialog');if(ownerDialog&&!ownerDialog.open)return false;
   const modal=document.querySelector('dialog[open]');if(modal&&!modal.contains(img))return false;
   const r=img.getBoundingClientRect(), s=getComputedStyle(img);
   if(s.visibility!=='visible'||s.display==='none'||r.width<=0||r.height<=0)return false;
@@ -81,10 +82,10 @@
  function check(img){
   const item=media(img.currentSrc||img.src);
   if(!item||item.media==='engagement-film'||img.closest('#photo-share-dialog,#film-share-dialog'))return;
-  const p=page(), isOpen=img.id==='viewer-img'||p==='photo'&&img.matches('[data-media]');
-  if(isOpen&&permitted()&&visible()&&img.complete&&img.naturalWidth&&!img.hidden&&img.isConnected&&(!document.querySelector('dialog[open]')||document.querySelector('dialog[open]').contains(img))){
+  const p=page(), ownerDialog=img.closest('dialog'), isOpen=img.id==='viewer-img'?ownerDialog?.id==='photo-viewer'&&ownerDialog.open:p==='photo'&&img.matches('[data-media]');
+  if(isOpen&&permitted()&&visible()&&img.complete&&img.naturalWidth&&!img.hidden&&img.isConnected&&(!document.querySelector('dialog[open]')||document.querySelector('dialog[open]').contains(img))&&img.getBoundingClientRect().width>0&&img.getBoundingClientRect().height>0){
     const openKey='open:'+state.session+':'+p+':'+item.media;
-    if(img.dataset.analyticsOpened!==openKey){img.dataset.analyticsOpened=openKey;record('photo_open',item)}
+    if(opened.get(img)!==openKey){opened.set(img,openKey);record('photo_open',item)}
   }
   const key=p+':'+item.media;
   if(!qualifies(img)||seen.has(key)){clearTimeout(pending.get(img));pending.delete(img);return}

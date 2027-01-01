@@ -144,3 +144,6 @@
 #photo-share-dialog::backdrop{background:rgba(10,21,34,.75)}
 #photo-share-dialog .film-link-preview img{object-fit:contain;background:#182e48}
 #photo-share-dialog [hidden]{display:none!important}
+
+.film-quality-status{font-size:14px;text-align:center;margin:0;color:var(--navy)}
+.film-quality-status:empty{display:none}
