@@ -1,4 +1,4 @@
-/* Engagement gallery only. Default enabled, footer disclosure and opt-out, UUID link attribution. */
+/* Engagement gallery only. Default enabled, footer disclosure and opt-out, opaque link attribution. */
 (function(){
  'use strict';
  if(!location.pathname.startsWith('/engagement/'))return;
@@ -7,14 +7,15 @@
  const prefix='sanjuli.engagement.analytics.v1.',TTL=30*86400000;
  const uuidRE=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
  const uuid=v=>typeof v==='string'&&uuidRE.test(v)?v:null;
+ const viaID=v=>typeof v==='string'&&v.length>0&&v.length<=128&&!/[\x00-\x1f\x7f]/.test(v)?v:null;
  const fresh=()=>crypto.randomUUID();
  const storage=(kind,key,value)=>{try{let s=window[kind];if(value===undefined)return JSON.parse(s.getItem(prefix+key));if(value===null)s.removeItem(prefix+key);else s.setItem(prefix+key,JSON.stringify(value))}catch{}return null};
  const get=(k)=>storage('localStorage',k),set=(k,v)=>storage('localStorage',k,v);
  let preference=get('consent')==='no'||navigator.globalPrivacyControl===true?'no':'yes',state=null,queue=[],busy=false,lastPage='',sent=0,seen=new Set(),pending=new Map(),films=new WeakMap();
- const explicit=()=>uuid(new URL(location.href).searchParams.get('via'));
+ const explicit=()=>viaID(new URL(location.href).searchParams.get('via'));
  function start(){
   const prev=get('attribution'), valid=prev&&prev.expires>Date.now()&&uuid(prev.browser);
-  const via=new URL(location.href).searchParams.has('via')?explicit():(valid?uuid(prev.via):null), browser=valid?prev.browser:fresh();
+  const via=new URL(location.href).searchParams.has('via')?explicit():(valid?viaID(prev.via):null), browser=valid?prev.browser:fresh();
   const old=storage('sessionStorage','session'), session=old&&uuid(old.id)&&old.via===via&&old.browser===browser?old.id:fresh();
   state={via,browser,session};set('attribution',{via,browser,expires:explicit()||!valid?Date.now()+TTL:prev.expires});
   storage('sessionStorage','session',{id:session,via,browser});
