@@ -15,7 +15,11 @@
  let preference=get('consent')==='no'||navigator.globalPrivacyControl===true?'no':'yes',state=null,queue=[],busy=false,lastPage='',sent=0,seen=new Set(),pending=new Map(),films=new WeakMap();
  const explicit=()=>viaID(new URL(location.href).searchParams.get('via'));
  function start(){
-  const prev=get('attribution')||storage('sessionStorage','attribution'), valid=prev&&prev.expires>Date.now()&&uuid(prev.browser);
+  // Keep the current tab's link attribution across pages; other tabs may
+  // have opened a different recipient link and changed the local fallback.
+  const validAttribution=a=>a&&a.expires>Date.now()&&uuid(a.browser);
+  const tab=storage('sessionStorage','attribution'), shared=get('attribution');
+  const prev=validAttribution(tab)?tab:shared, valid=validAttribution(prev);
   const via=new URL(location.href).searchParams.has('via')?explicit():(valid?viaID(prev.via):null), browser=valid?prev.browser:fresh();
   const old=storage('sessionStorage','session'), session=old&&uuid(old.id)&&old.via===via&&old.browser===browser?old.id:fresh();
   state={via,browser,session};
