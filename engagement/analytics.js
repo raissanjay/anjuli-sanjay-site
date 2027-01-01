@@ -1,0 +1,128 @@
+/* Engagement gallery only. Explicit consent, UUID link attribution, no identity claims. */
+(function(){
+ 'use strict';
+ if(!location.pathname.startsWith('/engagement/'))return;
+ const MEDIA='https://sanjuli-guest-media.sanjaysrai.workers.dev';
+ const endpoint=MEDIA+'/public/v7/analytics/events';
+ const prefix='sanjuli.engagement.analytics.v1.',TTL=30*86400000;
+ const uuidRE=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+ const uuid=v=>typeof v==='string'&&uuidRE.test(v)?v:null;
+ const fresh=()=>crypto.randomUUID();
+ const storage=(kind,key,value)=>{try{let s=window[kind];if(value===undefined)return JSON.parse(s.getItem(prefix+key));if(value===null)s.removeItem(prefix+key);else s.setItem(prefix+key,JSON.stringify(value))}catch{}return null};
+ const get=(k)=>storage('localStorage',k),set=(k,v)=>storage('localStorage',k,v);
+ let preference=get('consent'),state=null,queue=[],busy=false,lastPage='',sent=0,seen=new Set(),pending=new Map(),films=new WeakMap();
+ const explicit=()=>uuid(new URL(location.href).searchParams.get('via'));
+ function start(){
+  const prev=get('attribution'), valid=prev&&prev.expires>Date.now()&&uuid(prev.browser);
+  const via=new URL(location.href).searchParams.has('via')?explicit():(valid?uuid(prev.via):null), browser=valid?prev.browser:fresh();
+  const old=storage('sessionStorage','session'), session=old&&uuid(old.id)&&old.via===via&&old.browser===browser?old.id:fresh();
+  state={via,browser,session};set('attribution',{via,browser,expires:explicit()||!valid?Date.now()+TTL:prev.expires});
+  storage('sessionStorage','session',{id:session,via,browser});
+  seen=new Set();lastPage='';sent=0;films=new WeakMap();
+ }
+ const permitted=()=>preference==='yes'&&!!state;
+ const visible=()=>document.visibilityState==='visible';
+ function page(){
+  if(location.pathname.startsWith('/engagement/photo-review/'))return 'photo';
+  if(location.pathname.startsWith('/engagement/film/'))return 'film';
+  const h=location.hash.replace(/^#\/?/,'');
+  return h.startsWith('photo/')?'photo':['album','guests','photobooth','film'].includes(h)?h:!h?'home':null;
+ }
+ function media(url){
+  try{const u=new URL(url,location.href),m=/^\/public\/v7\/media\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)$/.exec(u.pathname);
+   if(u.origin===MEDIA&&m)return {media:m[1],variant:m[2]};
+  }catch{}return null;
+ }
+ function flush(beacon=false){
+  if(!permitted()||!queue.length||busy&&!beacon)return;
+  const batch=queue.splice(0,25), active=state, payload=JSON.stringify({consent:true,via:active.via,browser:active.browser,session:active.session,events:batch});
+  if(beacon&&navigator.sendBeacon?.(endpoint,new Blob([payload],{type:'text/plain'})))return;
+  busy=true;
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain'},body:payload,credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'})
+   .then(r=>{if(r.status>=500&&state===active&&permitted())queue.unshift(...batch)})
+   .catch(()=>{if(state===active&&permitted())queue.unshift(...batch)})
+   .finally(()=>{busy=false;if(queue.length>150)queue=queue.slice(-150)});
+ }
+ function record(event,details={}){
+  const p=page();if(!permitted()||!p||sent>=1400)return;
+  queue.push({id:fresh(),event,page:p,...details});sent++;
+  if(queue.length>=20)flush();
+ }
+ function recordPage(){
+  if(!permitted()||!visible())return;
+  const p=page(),key=location.pathname+location.hash;if(!p||lastPage===key)return;
+  if(!lastPage)record('landing');lastPage=key;record('page_view');
+ }
+ function photoDetail(id,variant){return id?{media:id,...(variant?{variant}:{})}:{}}
+ function shareLink(input){
+  try{const u=new URL(input,location.href);if(permitted()&&state.via&&u.origin===location.origin&&u.pathname.startsWith('/engagement/'))u.searchParams.set('via',state.via);return u.href}catch{return input}
+ }
+ window.GalleryAnalytics={record,shareLink};
+ // Only explicit attached-download clicks receive a correlation token. No query on playback or image src.
+ document.addEventListener('click',e=>{
+  const a=e.target?.closest?.('a[href]');if(!a||!permitted())return;
+  const u=new URL(a.href,location.href),m=media(u.href);if(!m||u.search!=='?download=1'||!['original','preview','4k','hd'].includes(m.variant))return;
+  const attempt=fresh();record('download_click',{...m,attempt});flush(true);
+  const original=a.getAttribute('href');u.searchParams.set('attempt',attempt);a.href=u.href;
+  setTimeout(()=>{if(a.href===u.href)a.setAttribute('href',original)},0);
+ },true);
+ // Intersection geometry is checked after load, for a full visible second.
+ const observed=new WeakSet();
+ function qualifies(img){
+  if(!permitted()||!visible()||!img.complete||!img.naturalWidth||img.hidden||!img.isConnected)return false;
+  const modal=document.querySelector('dialog[open]');if(modal&&!modal.contains(img))return false;
+  const r=img.getBoundingClientRect(), s=getComputedStyle(img);
+  if(s.visibility!=='visible'||s.display==='none'||r.width<=0||r.height<=0)return false;
+  const overlap=Math.max(0,Math.min(r.right,innerWidth)-Math.max(r.left,0))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0));
+  return overlap/(r.width*r.height)>=.5;
+ }
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>entries.forEach(({target})=>check(target)),{threshold:[0,.5,1]}):null;
+ function check(img){
+  const item=media(img.currentSrc||img.src);
+  if(!item||item.media==='engagement-film'||img.closest('#photo-share-dialog,#film-share-dialog'))return;
+  const p=page(), isOpen=img.id==='viewer-img'||p==='photo'&&img.matches('[data-media]');
+  if(isOpen&&permitted()&&visible()&&img.complete&&img.naturalWidth&&!img.hidden&&img.isConnected&&(!document.querySelector('dialog[open]')||document.querySelector('dialog[open]').contains(img))){
+    const openKey='open:'+p+':'+item.media;
+    if(img.dataset.analyticsOpened!==openKey){img.dataset.analyticsOpened=openKey;record('photo_open',item)}
+  }
+  const key=p+':'+item.media;
+  if(!qualifies(img)||seen.has(key)){clearTimeout(pending.get(img));pending.delete(img);return}
+  if(pending.has(img))return;
+  pending.set(img,setTimeout(()=>{pending.delete(img);const now=media(img.currentSrc||img.src);if(qualifies(img)&&now?.media===item.media&&page()===p&&!seen.has(key)){seen.add(key);record('photo_impression',item)}},1050));
+ }
+ function scan(){
+  if(!permitted())return;
+  document.querySelectorAll('img').forEach(img=>{if(!observed.has(img)){observed.add(img);observer?.observe(img);img.addEventListener('load',()=>check(img))}check(img)});
+  for(const [img,t] of pending)if(!img.isConnected){clearTimeout(t);pending.delete(img)}
+ }
+ let scanQueued=false;
+ const scheduleScan=()=>{if(scanQueued)return;scanQueued=true;requestAnimationFrame(()=>{scanQueued=false;scan()})};
+ new MutationObserver(scheduleScan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['src','hidden','open','class']});
+ addEventListener('hashchange',()=>{recordPage();scheduleScan()});
+ addEventListener('scroll',scheduleScan,{passive:true});addEventListener('resize',scheduleScan,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!visible()){for(const t of pending.values())clearTimeout(t);pending.clear();flush(true)}else{recordPage();scan()}});
+ for(const name of ['playing','pause','seeked','timeupdate','ended']){
+  document.addEventListener(name,e=>{
+   const v=e.target,m=media(v.currentSrc||v.src);if(!permitted()||v.tagName!=='VIDEO'||m?.media!=='engagement-film'||!visible())return;
+   let f=films.get(v);if(!f){f={last:v.currentTime,watched:0,marks:new Set(),playing:false};films.set(v,f)}
+   const pos=Math.max(0,Math.floor(v.currentTime)), detail={...m,position:pos,watched:Math.floor(f.watched)};
+   if(name==='playing'){if(!f.playing)record('film_play',detail);f.playing=true;f.last=v.currentTime}
+   else if(name==='pause'){if(f.playing)record('film_pause',detail);f.playing=false;f.last=v.currentTime}
+   else if(name==='seeked'){record('film_seek',detail);f.last=v.currentTime}
+   else if(name==='timeupdate'&&!v.paused&&!v.seeking){const delta=v.currentTime-f.last;if(delta>0&&delta<3)f.watched+=delta;f.last=v.currentTime;const pct=v.duration?Math.floor(f.watched/v.duration*100):0;for(const mark of [25,50,75,95])if(pct>=mark&&!f.marks.has(mark)){f.marks.add(mark);record('film_progress',{...detail,watched:Math.floor(f.watched),milestone:mark})}}
+   else if(name==='ended'){record('film_progress',{...detail,milestone:Math.min(100,Math.floor(f.watched/(v.duration||1)*100))});f.playing=false}
+  },true);
+ }
+ // Notice is deliberately kept out of gallery photos and lightboxes.
+ const ui=document.createElement('aside');ui.setAttribute('aria-label','Gallery privacy');ui.className='gallery-analytics-notice';
+ ui.style.cssText='max-width:740px;margin:16px auto;padding:12px 18px;font:14px/1.5 system-ui,sans-serif;text-align:center;color:inherit;';
+ ui.innerHTML='<span></span> <button type="button" class="btn" data-yes>Allow activity tracking</button> <button type="button" class="btn" data-no>Browse without tracking</button>';
+ const render=()=>{ui.querySelector('span').textContent=preference==='yes'?'Gallery activity is shared privately with the owners. Link attribution is not proof of identity. You can turn it off at any time.':preference==='no'?'Activity tracking is off. You can browse and download normally.':'Optional activity tracking: the owners can see gallery views, links, photo impressions, film interactions and download requests. A shared link may identify its intended recipient, not who actually viewed it. Browse without tracking at any time.';
+ ui.querySelector('[data-yes]').hidden=preference==='yes';ui.querySelector('[data-no]').hidden=preference==='no';};
+ ui.querySelector('[data-yes]').onclick=()=>{if(typeof crypto.randomUUID!=='function')return;preference='yes';set('consent','yes');start();render();recordPage();scan()};
+ ui.querySelector('[data-no]').onclick=()=>{preference='no';set('consent','no');state=null;queue=[];set('attribution',null);storage('sessionStorage','session',null);for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()};
+ const main=document.querySelector('main');if(main)main.before(ui);else document.body.prepend(ui);
+ if(preference==='yes'&&typeof crypto.randomUUID==='function')start();else if(preference==='yes')preference=null;
+ render();recordPage();scan();
+ setInterval(()=>flush(),4000);addEventListener('pagehide',()=>flush(true));
+})();

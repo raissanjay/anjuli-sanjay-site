@@ -13,9 +13,9 @@
   const status=s=>$('.photo-share-status').textContent=s,fileStatus=s=>$('.photo-file-status').textContent=s;
   const reset=()=>{gen++;prepared=null;$('.native-photo-file').hidden=true;$('.prepare-photo-file').disabled=false;fileStatus('');status('')};
   dlg.onclose=reset;$('.film-share-close').onclick=()=>dlg.close();
-  button.onclick=()=>{const p=getPhoto();if(!p)return;reset();selected=p;
+  button.onclick=()=>{const p=getPhoto();if(!p)return;reset();selected=p;globalThis.GalleryAnalytics?.record('share_sheet_open',{media:p.id});
    const route=config.previewPages?.[p.id];const page=route?sameOrigin(href,route):p.page;
-   $('.photo-url').value=page;$('.film-link-preview img').src=mediaUrl(href,p.preview,config.mediaOrigin);
+   $('.photo-url').value=globalThis.GalleryAnalytics?.shareLink(page)||page;$('.film-link-preview img').src=mediaUrl(href,p.preview,config.mediaOrigin);
    $('.photo-preview-description').textContent=route?'Dedicated photo page · Preview example':'Gallery page link · Image preview not guaranteed';
    $('.photo-link-note').textContent=route?'This dedicated page has photo-specific metadata. Chat apps decide whether they display the preview.':'This link opens the selected photo in the gallery. Its hash route does not provide photo-specific server metadata.';
    const a=$('.download-photo-file'),prep=$('.prepare-photo-file');a.hidden=!p.jpeg;prep.hidden=!p.jpeg;
@@ -25,18 +25,18 @@
    dlg.showModal();
   };
   $('.photo-url').onclick=e=>e.target.select();
-  $('.copy-photo-link').onclick=async()=>{try{await nav.clipboard.writeText($('.photo-url').value);status('Photo link copied.'+(local?' Local test only.':''))}catch{$('.photo-url').focus();$('.photo-url').select();status('Select and copy the link manually.')}};
-  $('.native-photo-link').onclick=async()=>{if(local||!nav.share)return;try{await nav.share({url:$('.photo-url').value,title:'Engagement photograph'});status('Link handed to device sharing. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')status('Use Copy photo link instead.')}};
+  $('.copy-photo-link').onclick=async()=>{try{await nav.clipboard.writeText($('.photo-url').value);globalThis.GalleryAnalytics?.record('share_link_copy',{media:selected.id});status('Photo link copied.'+(local?' Local test only.':''))}catch{$('.photo-url').focus();$('.photo-url').select();status('Select and copy the link manually.')}};
+  $('.native-photo-link').onclick=async()=>{if(local||!nav.share)return;try{await nav.share({url:$('.photo-url').value,title:'Engagement photograph'});globalThis.GalleryAnalytics?.record('native_share_handoff',{media:selected.id});status('Link handed to device sharing. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')status('Use Copy photo link instead.')}};
   $('.prepare-photo-file').onclick=async()=>{const p=selected,token=++gen;prepared=null;$('.native-photo-file').hidden=true;$('.prepare-photo-file').disabled=true;fileStatus('Preparing gallery-quality JPEG…');
    try{const r=await fetch(mediaUrl(href,p.jpeg,config.mediaOrigin),{credentials:'omit'});if(!r.ok||(r.headers.get('content-type')||'').split(';')[0].toLowerCase()!=='image/jpeg'||Number(r.headers.get('content-length'))>MAX_BYTES)throw Error('JPEG unavailable');
     const reader=r.body.getReader(),chunks=[];let size=0;while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX_BYTES){await reader.cancel();throw Error('Too large')}chunks.push(value)}
-    const f=new File(chunks,p.filename,{type:'image/jpeg'});if(!jpeg(await f.slice(0,3).arrayBuffer()))throw Error('Not a JPEG');if(token!==gen||!dlg.open)return;prepared=f;
+    const f=new File(chunks,p.filename,{type:'image/jpeg'});if(!jpeg(await f.slice(0,3).arrayBuffer()))throw Error('Not a JPEG');if(token!==gen||!dlg.open)return;prepared=f;globalThis.GalleryAnalytics?.record('file_prepared',{media:p.id,variant:'preview'});
     if(local)fileStatus((config.synthetic?'Synthetic JPEG ready · ':'JPEG ready · ')+f.size+' bytes. Device sharing intentionally disabled.');
     else if(allowed(nav,f)){$('.native-photo-file').hidden=false;fileStatus('JPEG ready. Tap Share JPEG file.')}
     else fileStatus('JPEG ready. This browser cannot share attachments directly; download and attach it manually.');
    }catch{if(token===gen&&dlg.open)fileStatus('Could not prepare the JPEG. Use Download smaller JPEG instead.')}finally{if(token===gen&&dlg.open)$('.prepare-photo-file').disabled=false}
   };
-  $('.native-photo-file').onclick=async()=>{if(local||!prepared||!allowed(nav,prepared))return;try{await nav.share({files:[prepared]});fileStatus('JPEG handed to device sharing. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')fileStatus('Download the JPEG and attach it manually.')}};
+  $('.native-photo-file').onclick=async()=>{if(local||!prepared||!allowed(nav,prepared))return;try{await nav.share({files:[prepared]});globalThis.GalleryAnalytics?.record('native_share_handoff',{media:selected.id,variant:'preview'});fileStatus('JPEG handed to device sharing. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')fileStatus('Download the JPEG and attach it manually.')}};
  }
  return {sameOrigin,mediaUrl,jpeg,allowed,attach};
 });

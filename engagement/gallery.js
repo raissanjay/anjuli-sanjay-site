@@ -108,12 +108,13 @@ function move(n){const idx=viewIndex+n;if(idx>=0&&idx<viewList.length){viewIndex
 async function share(path){
  const d=$('#share-dialog');let url;
  try{url=Core.shareTarget(location.href,path,new Set(catalog.filter(x=>x.kind==='image').map(x=>x.id)))}catch(e){toast('This link is unavailable.');return}
+ url=window.GalleryAnalytics?.shareLink(url)||url;window.GalleryAnalytics?.record('share_sheet_open');
  const u=new URL(url),local=Boolean(window.LOCAL_SYNTHETIC_QA)||u.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(u.hostname);
  $('#share-address').value=local?'':url;$('#share-note').textContent=local?'Local review: no shareable guest URL. Destination preview: '+u.hash+'. No messages are sent.':'Anyone with the current gallery link can view it. Forwarding and downloaded copies cannot be revoked. ';
  $('#copy-link').disabled=local;$('#native-share').disabled=local||!navigator.share;
- $('#copy-link').onclick=async()=>{if(local)return;try{await navigator.clipboard.writeText(url);$('#share-note').textContent='Link copied. Anyone with it can view the current gallery.'}catch{$('#share-address').focus();$('#share-address').select();$('#share-note').textContent='Copy the selected link manually.'}};
+ $('#copy-link').onclick=async()=>{if(local)return;try{await navigator.clipboard.writeText(url);window.GalleryAnalytics?.record('share_link_copy');$('#share-note').textContent='Link copied. Anyone with it can view the current gallery.'}catch{$('#share-address').focus();$('#share-address').select();$('#share-note').textContent='Copy the selected link manually.'}};
  $('#share-address').onclick=e=>e.target.select();
- $('#native-share').onclick=async()=>{if(local||!navigator.share)return;try{await navigator.share({title:'Anjuli & Sanjay · Engagement',url})}catch(e){if(e.name!=='AbortError')$('#share-note').textContent='Device sharing unavailable; use Copy link or copy the selected link.'}};
+ $('#native-share').onclick=async()=>{if(local||!navigator.share)return;try{await navigator.share({title:'Anjuli & Sanjay · Engagement',url});window.GalleryAnalytics?.record('native_share_handoff')}catch(e){if(e.name!=='AbortError')$('#share-note').textContent='Device sharing unavailable; use Copy link or copy the selected link.'}};
  if(!d.open)d.showModal()
 }
 

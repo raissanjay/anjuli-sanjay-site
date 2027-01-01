@@ -31,13 +31,13 @@
   let prepared=null, generation=0;
   const status=message=>$('.film-share-status').textContent=message;
   const fileStatus=message=>$('.film-file-status').textContent=message;
-  const copy=async(input,label)=>{try{await nav.clipboard.writeText(input.value);status(label+' copied.'+(local?' Local test link only.':''))}catch{input.focus();input.select();status('Select and copy the link manually.')}};
+  const copy=async(input,label)=>{try{await nav.clipboard.writeText(input.value);globalThis.GalleryAnalytics?.record('share_link_copy',{media:'engagement-film'});status(label+' copied.'+(local?' Local test link only.':''))}catch{input.focus();input.select();status('Select and copy the link manually.')}};
   const open=()=>{
-   generation++;prepared=null;
+   generation++;prepared=null;globalThis.GalleryAnalytics?.record('share_sheet_open',{media:'engagement-film'});
    $('.film-link-preview img').src=links.poster;
    $('.film-link-title').textContent=config.title;
    $('.film-link-domain').textContent=new URL(links.page).hostname;
-   $('.film-url').value=links.page;
+   $('.film-url').value=globalThis.GalleryAnalytics?.shareLink(links.page)||links.page;
    $('.film-mp4-url').value=links.video;
    $('.copy-film-link').textContent=local?'Copy local test link':'Copy film link';
    $('.download-film-file').href=links.video+'?download=1';
@@ -55,7 +55,7 @@
   $('.copy-film-link').onclick=()=>copy($('.film-url'),'Film link');
   $('.copy-mp4-link').onclick=()=>copy($('.film-mp4-url'),'MP4 link');
   for(const field of [$('.film-url'),$('.film-mp4-url')])field.onclick=()=>field.select();
-  $('.native-film-link').onclick=async()=>{if(local||!nav.share)return;try{await nav.share({title:config.title,url:links.page});status('Link handed to the device share interface. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')status('Use Copy film link instead.')}};
+  $('.native-film-link').onclick=async()=>{if(local||!nav.share)return;try{await nav.share({title:config.title,url:$('.film-url').value});globalThis.GalleryAnalytics?.record('native_share_handoff',{media:'engagement-film'});status('Link handed to the device share interface. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')status('Use Copy film link instead.')}};
   $('.prepare-film-file').onclick=async()=>{
    const token=++generation;prepared=null;$('.prepare-film-file').disabled=true;$('.native-film-file').hidden=true;fileStatus('Preparing the 1080p file…');
    try{
@@ -70,7 +70,7 @@
     const file=new File(chunks,'Engagement-Revision-7-1080p.mp4',{type:'video/mp4'});
     if(!mp4Signature(await file.slice(0,12).arrayBuffer()))throw Error('Invalid MP4');
     if(token!==generation||!dlg.open)return;
-    prepared=file;
+    prepared=file;globalThis.GalleryAnalytics?.record('file_prepared',{media:'engagement-film',variant:'hd'});
     const sizeLabel=(file.size/1024/1024).toFixed(2)+' MB';
     if(local){fileStatus((config.synthetic?'Synthetic MP4 ready · ':'MP4 ready · ')+sizeLabel+'. Native file sharing is intentionally disabled; use Download 2160p MP4 to test saving.')}
     else if(fileAllowed(nav,file)){$('.native-film-file').hidden=false;fileStatus('Video ready · '+sizeLabel+'. Tap Share video file.')}
@@ -78,7 +78,7 @@
    }catch(e){if(token===generation&&dlg.open)fileStatus('Could not prepare the MP4. Use Download 2160p MP4 or the film link instead.')}
    finally{if(token===generation&&dlg.open){$('.prepare-film-file').disabled=false;$('.prepare-film-file').textContent='Prepare 1080p file again'}}
   };
-  $('.native-film-file').onclick=async()=>{if(local||!prepared||!fileAllowed(nav,prepared))return;try{await nav.share({files:[prepared]});fileStatus('File handed to the device share interface. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')fileStatus('File sharing unavailable. Download the MP4 and attach it manually.')}};
+  $('.native-film-file').onclick=async()=>{if(local||!prepared||!fileAllowed(nav,prepared))return;try{await nav.share({files:[prepared]});globalThis.GalleryAnalytics?.record('native_share_handoff',{media:'engagement-film',variant:'hd'});fileStatus('File handed to the device share interface. Delivery is not confirmed.')}catch(e){if(e.name!=='AbortError')fileStatus('File sharing unavailable. Download the MP4 and attach it manually.')}};
   button.onclick=open;
   return true;
  }
