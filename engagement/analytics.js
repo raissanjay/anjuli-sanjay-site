@@ -82,7 +82,7 @@
   if(!item||item.media==='engagement-film'||img.closest('#photo-share-dialog,#film-share-dialog'))return;
   const p=page(), isOpen=img.id==='viewer-img'||p==='photo'&&img.matches('[data-media]');
   if(isOpen&&permitted()&&visible()&&img.complete&&img.naturalWidth&&!img.hidden&&img.isConnected&&(!document.querySelector('dialog[open]')||document.querySelector('dialog[open]').contains(img))){
-    const openKey='open:'+p+':'+item.media;
+    const openKey='open:'+state.session+':'+p+':'+item.media;
     if(img.dataset.analyticsOpened!==openKey){img.dataset.analyticsOpened=openKey;record('photo_open',item)}
   }
   const key=p+':'+item.media;
@@ -118,7 +118,7 @@
  ui.style.cssText='max-width:740px;margin:16px auto;padding:12px 18px;font:14px/1.5 system-ui,sans-serif;text-align:center;color:inherit;';
  ui.innerHTML='<span></span> <button type="button" class="btn" data-yes>Allow activity tracking</button> <button type="button" class="btn" data-no>Browse without tracking</button>';
  const render=()=>{ui.querySelector('span').textContent=preference==='yes'?'Gallery activity is shared privately with the owners. Link attribution is not proof of identity. You can turn it off at any time.':preference==='no'?'Activity tracking is off. You can browse and download normally.':'Optional activity tracking: the owners can see gallery views, links, photo impressions, film interactions and download requests. A shared link may identify its intended recipient, not who actually viewed it. Browse without tracking at any time.';
- ui.querySelector('[data-yes]').hidden=preference==='yes';ui.querySelector('[data-no]').hidden=preference==='no';};
+ ui.querySelector('[data-yes]').style.display=preference==='yes'?'none':'';ui.querySelector('[data-no]').style.display=preference==='no'?'none':'';};
  ui.querySelector('[data-yes]').onclick=()=>{if(typeof crypto.randomUUID!=='function')return;preference='yes';set('consent','yes');start();render();recordPage();scan()};
  ui.querySelector('[data-no]').onclick=()=>{preference='no';set('consent','no');state=null;queue=[];set('attribution',null);storage('sessionStorage','session',null);for(const t of pending.values())clearTimeout(t);pending.clear();seen.clear();render()};
  const main=document.querySelector('main');if(main)main.before(ui);else document.body.prepend(ui);

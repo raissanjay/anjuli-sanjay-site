@@ -28,7 +28,7 @@ const byCol=c=>catalog.filter(x=>x.collection===c);
 const count=c=>review?byCol(c).length:(collections.find(x=>x.id===c)?.count||0);
 const fmt=n=>Number(n).toLocaleString();
 const bg=u=>u?'style="background-image:url(\''+esc(u)+'\')"':'';
-const sample={album:'album-eng-197',portrait:'album-eng-329',film:'album-eng-370',guests:'guests-eng-532',photobooth:'photobooth-0089-1219_Sanjay__Anjuli-d3'};
+const sample={album:'album-eng-197',portrait:'album-eng-340',film:'album-eng-370',guests:'guests-eng-532',photobooth:'photobooth-0089-1219_Sanjay__Anjuli-d3'};
 function toast(msg){const t=$('#toast');t.textContent=msg;clearTimeout(timer);timer=setTimeout(()=>t.textContent='',2900)}
 function groupItems(id){const g=groupFor.get(id);return g?g.members.map(n=>catalog.find(p=>p.id===n)).filter(Boolean):[]}
 function guestNameList(c){const items=c==='guests'?window.CurationCore.apply(byCol(c),groups,release,'all'):byCol(c);return [...new Set(items.flatMap(tagNames))].sort((a,b)=>a.localeCompare(b))}
@@ -57,7 +57,7 @@ function gallery(c){if(c==='album'){renderAlbum();return}
 const albumChapters=[
  {title:'Getting ready',ids:[17,26,53,61,110]},
  {title:'The first look',ids:[161,163,181,197,211,234]},
- {title:'Just the two of us',ids:[329,340,370,376,420]},
+ {title:'Just the two of us',ids:[340,370,376,420]},
  {title:'The celebration',ids:[388,392,394,395,445,507,618,648]}
 ];
 function albumImage(id,cls=''){let p=catalog.find(x=>x.id==='album-eng-'+id);if(!p)return '';return '<button class="album-shot '+cls+'" data-open="'+esc(p.id)+'" aria-label="View album photograph"><img src="'+esc(safeUrl(cls==='cover-photo'?(p.variants.download||p.variants.preview||p.variants.thumbnail):(p.variants.thumbnail||p.variants.preview)))+'" alt="Engagement portrait" '+(cls==='cover-photo'?'loading="eager" fetchpriority="high"':'loading="lazy"')+'></button>'}
